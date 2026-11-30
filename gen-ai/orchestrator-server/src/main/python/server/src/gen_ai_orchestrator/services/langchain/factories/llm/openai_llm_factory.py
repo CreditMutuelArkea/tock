@@ -17,6 +17,7 @@
 from typing import Optional
 
 from langchain_core.language_models import BaseLanguageModel
+from langchain_core.runnables import Runnable
 from langchain_core.runnables import RunnableConfig
 from langchain_core.runnables.utils import Input, Output
 from langchain_openai import ChatOpenAI
@@ -54,6 +55,20 @@ class OpenAILLMFactory(LangChainLLMFactory):
             max_retries=application_settings.llm_provider_max_retries,
             rate_limiter=rate_limiter if application_settings.llm_rate_limits else None,
             reasoning_effort=self.setting.reasoning_effort,
+        )
+
+    def get_structured_language_model(
+        self, schema_name: str, json_schema: dict
+    ) -> Runnable:
+        return self.get_language_model().bind(
+            response_format={
+                'type': 'json_schema',
+                'json_schema': {
+                    'name': schema_name,
+                    'strict': True,
+                    'schema': json_schema,
+                },
+            }
         )
 
     @openai_exception_handler(provider='OpenAI')
