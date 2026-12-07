@@ -1,12 +1,14 @@
 import { Component, ElementRef, inject, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import {
   DatasetQuestion,
+  DatasetQuestionJudgement,
   DatasetRunAction,
   DatasetRunActionState,
   DatasetRunActionDisplayState,
   SourcesDiffResult,
   SourceInfos
 } from '../../models';
+import { JUDGE_VERDICT_STATUS } from '../../judge-utils';
 import { DialogReport } from '../../../../shared/model/dialog-data';
 import { markedParser } from '../../../../shared/utils/markup.utils';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -33,6 +35,21 @@ export class DatasetDetailEntryComponent implements OnChanges {
   @Input() currentRunActions: DatasetRunAction[];
   @Input() comparisonRunActions: DatasetRunAction[];
   @Input() question: DatasetQuestion;
+  @Input() currentJudgement: DatasetQuestionJudgement | null = null;
+  @Input() comparisonJudgement: DatasetQuestionJudgement | null = null;
+  @Input() currentJudgePromptVersion: number | null = null;
+  @Input() comparisonJudgePromptVersion: number | null = null;
+
+  /** Compact view of the detail page: folds the card. */
+  @Input() set compact(compact: boolean) {
+    this.folded = compact;
+  }
+
+  readonly verdictStatus = JUDGE_VERDICT_STATUS;
+
+  get hasJudgement(): boolean {
+    return !!this.currentJudgement || !!this.comparisonJudgement;
+  }
 
   currentAction: DatasetRunAction | null = null;
   comparisonAction: DatasetRunAction | null = null;

@@ -1,9 +1,21 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of, Subject, takeUntil } from 'rxjs';
-import { filter, skip, switchMap, take } from 'rxjs/operators';
+import { catchError, filter, skip, switchMap, take } from 'rxjs/operators';
 import { BotConfigurationService } from '../../../core/bot-configuration.service';
-import { Dataset, DatasetQuestion, DatasetRun, DatasetRunAction, DatasetRunState } from '../models';
+import {
+  Dataset,
+  DatasetQuestion,
+  DatasetQuestionJudgement,
+  DatasetRun,
+  DatasetRunAction,
+  DatasetRunJudgement,
+  DatasetRunJudgementState,
+  DatasetRunState,
+  JudgeVerdict,
+  JudgementProbableCause
+} from '../models';
+import { judgeFlagCount, questionNeedsReview } from '../judge-utils';
 import { SettingsService } from '../../../core-nlp/settings.service';
 import { DialogService } from '../../../core-nlp/dialog.service';
 import { DatasetDetailSettingsDiffComponent, SettingsDiffCurrentTabs } from './settings-diff/settings-diff.component';
@@ -23,6 +35,14 @@ interface ActiveFilters {
   sourceDiff: boolean;
   typeDiff: boolean;
   questionDiff: boolean;
+  verdictDiff: boolean;
+}
+/** Filters on the judgement of run A, available without a comparison. */
+interface JudgeFilters {
+  notFaithful: boolean;
+  partial: boolean;
+  condensation: boolean;
+  toReview: boolean;
 }
 
 @Component({
@@ -60,8 +80,63 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     statusDiff: false,
     sourceDiff: false,
     typeDiff: false,
-    questionDiff: false
+    questionDiff: false,
+    verdictDiff: false
   };
+
+  judgeFilters: JudgeFilters = {
+    notFaithful: false,
+    partial: false,
+    condensation: false,
+    toReview: false
+  };
+
+  /** Folds every question card. */
+  compactView: boolean = false;
+
+  currentJudgement: DatasetRunJudgement | null = null;
+  comparisonJudgement: DatasetRunJudgement | null = null;
+  private _currentJudgementByQuestionId = new Map<string, DatasetQuestionJudgement>();
+  private _comparisonJudgementByQuestionId = new Map<string, DatasetQuestionJudgement>();
+
+  readonly flagCount = judgeFlagCount;
+
+  currentQuestionJudgement(questionId: string): DatasetQuestionJudgement | null {
+    return this._currentJudgementByQuestionId.get(questionId) ?? null;
+  }
+
+  comparisonQuestionJudgement(questionId: string): DatasetQuestionJudgement | null {
+    return this.showComparison ? (this._comparisonJudgementByQuestionId.get(questionId) ?? null) : null;
+  }
+
+  /** The completed evaluation of a run card, if any. */
+  completedJudgement(judgement: DatasetRunJudgement | null): DatasetRunJudgement | null {
+    return judgement?.judgement.state === DatasetRunJudgementState.COMPLETED ? judgement : null;
+  }
+
+  probableCauseCounts(judgement: DatasetRunJudgement): { cause: JudgementProbableCause; count: number }[] {
+    const counts = judgement.judgement.stats.probableCauseCounts ?? ({} as Record<JudgementProbableCause, number>);
+    return Object.values(JudgementProbableCause)
+      .map((cause) => ({ cause, count: counts[cause] ?? 0 }))
+      .filter((entry) => entry.count > 0);
+  }
+
+  judgeFlagsTooltip(judgement: DatasetRunJudgement): string {
+    const { groundTruthReviewNeeded, unsupportedExtraFacts, statusInconsistent } = judgement.judgement.stats;
+    return this.transloco.translate('quality.dataset-board-entry.judge_flags_tooltip', {
+      groundTruth: groundTruthReviewNeeded,
+      unsupported: unsupportedExtraFacts,
+      status: statusInconsistent
+    });
+  }
+
+  get anyJudgeFilterActive(): boolean {
+    return Object.values(this.judgeFilters).some(Boolean);
+  }
+
+  toggleCompactView(): void {
+    this.compactView = !this.compactView;
+  }
 
   @ViewChildren('runsScrollA, runsScrollB') runsScrollContainers: QueryList<ElementRef<HTMLDivElement>>;
 
@@ -102,23 +177,47 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
 
   toggleAllFilters(): void {
     const next = !this.allFiltersActive;
-    this.filters = { statusDiff: next, sourceDiff: next, typeDiff: next, questionDiff: next };
+    this.filters = { statusDiff: next, sourceDiff: next, typeDiff: next, questionDiff: next, verdictDiff: next };
+  }
+
+  /** True when a filter that changes the displayed questions is active. */
+  get anyQuestionFilterActive(): boolean {
+    return this.anyJudgeFilterActive || (this.anyFilterActive && this.showComparison && !!this.comparisonRun);
   }
 
   get filteredQuestions(): DatasetQuestion[] {
     if (!this.dataset?.questions) return [];
-    if (!this.anyFilterActive || !this.showComparison) return this.dataset.questions;
+    return this.dataset.questions.filter((q) => this._passesJudgeFilters(q) && this._passesDiffFilters(q));
+  }
 
-    return this.dataset.questions.filter((q) => {
-      const flags = this._diffFlagsByQuestionId.get(q.id);
-      if (!flags) return false;
-      return (
-        (this.filters.statusDiff && flags.statusDiff) ||
-        (this.filters.sourceDiff && flags.sourceDiff) ||
-        (this.filters.typeDiff && flags.typeDiff) ||
-        (this.filters.questionDiff && flags.questionDiff)
-      );
-    });
+  private _passesJudgeFilters(question: DatasetQuestion): boolean {
+    if (!this.anyJudgeFilterActive) return true;
+    const judgement = this._currentJudgementByQuestionId.get(question.id);
+    if (!judgement) return false;
+    return (
+      (this.judgeFilters.notFaithful && judgement.verdict === JudgeVerdict.NOT_FAITHFUL) ||
+      (this.judgeFilters.partial && judgement.verdict === JudgeVerdict.PARTIALLY_FAITHFUL) ||
+      (this.judgeFilters.condensation && (judgement.condensationIssue || judgement.condensationFallback)) ||
+      (this.judgeFilters.toReview && questionNeedsReview(judgement))
+    );
+  }
+
+  private _passesDiffFilters(question: DatasetQuestion): boolean {
+    if (!this.anyFilterActive || !this.showComparison || !this.comparisonRun) return true;
+    const flags = this._diffFlagsByQuestionId.get(question.id);
+    return (
+      (this.filters.statusDiff && !!flags?.statusDiff) ||
+      (this.filters.sourceDiff && !!flags?.sourceDiff) ||
+      (this.filters.typeDiff && !!flags?.typeDiff) ||
+      (this.filters.questionDiff && !!flags?.questionDiff) ||
+      (this.filters.verdictDiff && this._hasVerdictDiff(question.id))
+    );
+  }
+
+  private _hasVerdictDiff(questionId: string): boolean {
+    const verdictA = this._currentJudgementByQuestionId.get(questionId)?.verdict;
+    const verdictB = this._comparisonJudgementByQuestionId.get(questionId)?.verdict;
+    return !!verdictA && !!verdictB && verdictA !== verdictB;
   }
 
   // ── Scroll arrow helpers ──────────────────────────────────────────────────
@@ -252,16 +351,29 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
   fetchRunEntries(): void {
     if (!this.currentRun) return;
 
+    const latestJudgement = (run: DatasetRun | null) =>
+      run ? this.datasetsService.getLatestRunJudgement(this.dataset.id, run.id).pipe(catchError(() => of(null))) : of(null);
+
     forkJoin({
       current: this.datasetsService.getRunActions(this.dataset.id, this.currentRun.id),
-      comparison: this.comparisonRun ? this.datasetsService.getRunActions(this.dataset.id, this.comparisonRun.id) : of([])
+      comparison: this.comparisonRun ? this.datasetsService.getRunActions(this.dataset.id, this.comparisonRun.id) : of([]),
+      currentJudgement: latestJudgement(this.currentRun),
+      comparisonJudgement: latestJudgement(this.comparisonRun)
     })
       .pipe(takeUntil(this.destroy$))
-      .subscribe(({ current, comparison }) => {
+      .subscribe(({ current, comparison, currentJudgement, comparisonJudgement }) => {
         this.currentRunActions = current as DatasetRunAction[];
         this.comparisonRunActions = comparison as DatasetRunAction[];
         this._diffFlagsByQuestionId = this._buildDiffFlags(this.currentRunActions, this.comparisonRunActions);
+        this.currentJudgement = currentJudgement;
+        this.comparisonJudgement = comparisonJudgement;
+        this._currentJudgementByQuestionId = this._indexJudgement(currentJudgement);
+        this._comparisonJudgementByQuestionId = this._indexJudgement(comparisonJudgement);
       });
+  }
+
+  private _indexJudgement(judgement: DatasetRunJudgement | null): Map<string, DatasetQuestionJudgement> {
+    return new Map((judgement?.questions ?? []).map((question) => [question.questionId, question]));
   }
 
   selectCurrentRun(run: DatasetRun): void {

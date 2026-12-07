@@ -193,7 +193,20 @@
     "question_button": "Question",
     "no_entry_found": "Aucune entrée trouvée",
     "run_started_by_tooltip": "Exécution démarrée par {startedBy} le {date}",
-    "average_rag_duration_tooltip": "Durée moyenne RAG par réponse"
+    "average_rag_duration_tooltip": "Durée moyenne RAG par réponse",
+    "judge_filters_label": "Juge (A) :",
+    "judge_not_faithful_button": "Non fidèles",
+    "judge_not_faithful_filter_tooltip": "Questions jugées non fidèles dans le run A",
+    "judge_partial_button": "Partiels",
+    "judge_partial_filter_tooltip": "Questions jugées partiellement fidèles dans le run A",
+    "judge_condensation_button": "Condensation",
+    "judge_condensation_filter_tooltip": "Questions dont la reformulation (condensation) pose problème dans le run A",
+    "judge_to_review_button": "À vérifier",
+    "judge_to_review_filter_tooltip": "Vérité terrain à revoir, faits non appuyés par les documents ou statut incohérent dans le run A",
+    "verdict_button": "Verdict",
+    "verdict_filter_tooltip": "Afficher les questions dont le verdict du juge diffère entre les runs A et B",
+    "compact_view_button": "Vue compacte",
+    "compact_view_tooltip": "Replier ou déplier toutes les questions"
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Vérité terrain",
@@ -227,7 +240,9 @@
     "choice_label": "CHOIX",
     "location_label": "LOCALISATION",
     "rag_label": "RAG",
-    "dash_label": "-"
+    "dash_label": "-",
+    "verdict_a_tooltip": "Verdict du juge pour le run A",
+    "verdict_b_tooltip": "Verdict du juge pour le run B"
   },
   "dataset-judge": {
     "judge_label": "Juge",

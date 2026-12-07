@@ -193,7 +193,20 @@
     "question_button": "Question",
     "no_entry_found": "No entry found",
     "run_started_by_tooltip": "Run started by {startedBy} on {date}",
-    "average_rag_duration_tooltip": "Average RAG duration per answer"
+    "average_rag_duration_tooltip": "Average RAG duration per answer",
+    "judge_filters_label": "Judge (A):",
+    "judge_not_faithful_button": "Not faithful",
+    "judge_not_faithful_filter_tooltip": "Questions judged not faithful in run A",
+    "judge_partial_button": "Partial",
+    "judge_partial_filter_tooltip": "Questions judged partially faithful in run A",
+    "judge_condensation_button": "Condensation",
+    "judge_condensation_filter_tooltip": "Questions whose rewriting (condensation) has an issue in run A",
+    "judge_to_review_button": "To check",
+    "judge_to_review_filter_tooltip": "Ground truth to review, facts not supported by the documents or inconsistent status in run A",
+    "verdict_button": "Verdict",
+    "verdict_filter_tooltip": "Show questions whose judge verdict differs between runs A and B",
+    "compact_view_button": "Compact view",
+    "compact_view_tooltip": "Fold or unfold all the questions"
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Ground truth",
@@ -227,7 +240,9 @@
     "choice_label": "CHOICE",
     "location_label": "LOCATION",
     "rag_label": "RAG",
-    "dash_label": "-"
+    "dash_label": "-",
+    "verdict_a_tooltip": "Judge verdict for run A",
+    "verdict_b_tooltip": "Judge verdict for run B"
   },
   "dataset-judge": {
     "judge_label": "Judge",

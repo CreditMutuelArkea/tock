@@ -74,6 +74,31 @@
           <div class="text-nowrap">{{ counter.key | transloco: { count: counter.count } }}</div>
           }
         </div>
+        @if (completedJudgement(currentJudgement); as judged) {
+        <div class="judge-line mt-2">
+          <span class="judge-line-label">{{ 'quality.dataset-judge.judge_label' | transloco }}</span>
+          <tock-judge-verdict-bar
+            class="flex-grow-1"
+            [stats]="judged.judgement.stats"
+          ></tock-judge-verdict-bar>
+          @if (flagCount(judged.judgement.stats) > 0) {
+          <span
+            class="judge-flag"
+            [class.judge-flag--danger]="judged.judgement.stats.unsupportedExtraFacts > 0"
+            [nbTooltip]="judgeFlagsTooltip(judged)"
+            >⚑ {{ flagCount(judged.judgement.stats) }}</span
+          >
+          }
+          <span class="judge-prompt-version">{{ 'quality.dataset-judge.prompt_version' | transloco: { version: judged.judgement.promptVersion } }}</span>
+        </div>
+        @if (probableCauseCounts(judged).length) {
+        <div class="font-size-xsmall text-muted mt-1">
+          {{ 'quality.dataset-judge.probable_causes_label' | transloco }}
+          @for (entry of probableCauseCounts(judged); track entry.cause; let last = $last) {
+          {{ entry.count }} {{ 'quality.dataset-judge.causes.' + entry.cause | transloco }}@if (!last) { · }
+          }
+        </div>
+        } }
       </nb-card-body>
       @if (comparableRuns.length > 1) {
       <nb-card-footer class="p-0 background-basic-color-2 d-flex align-items-stretch">
@@ -220,6 +245,31 @@
           <div class="text-nowrap">{{ counter.key | transloco: { count: counter.count } }}</div>
           }
         </div>
+        @if (completedJudgement(comparisonJudgement); as judged) {
+        <div class="judge-line mt-2">
+          <span class="judge-line-label">{{ 'quality.dataset-judge.judge_label' | transloco }}</span>
+          <tock-judge-verdict-bar
+            class="flex-grow-1"
+            [stats]="judged.judgement.stats"
+          ></tock-judge-verdict-bar>
+          @if (flagCount(judged.judgement.stats) > 0) {
+          <span
+            class="judge-flag"
+            [class.judge-flag--danger]="judged.judgement.stats.unsupportedExtraFacts > 0"
+            [nbTooltip]="judgeFlagsTooltip(judged)"
+            >⚑ {{ flagCount(judged.judgement.stats) }}</span
+          >
+          }
+          <span class="judge-prompt-version">{{ 'quality.dataset-judge.prompt_version' | transloco: { version: judged.judgement.promptVersion } }}</span>
+        </div>
+        @if (probableCauseCounts(judged).length) {
+        <div class="font-size-xsmall text-muted mt-1">
+          {{ 'quality.dataset-judge.probable_causes_label' | transloco }}
+          @for (entry of probableCauseCounts(judged); track entry.cause; let last = $last) {
+          {{ entry.count }} {{ 'quality.dataset-judge.causes.' + entry.cause | transloco }}@if (!last) { · }
+          }
+        </div>
+        } }
       </nb-card-body>
       <nb-card-footer class="p-0 background-basic-color-2 d-flex align-items-stretch">
         @if (canScrollLeft('compared')) {
@@ -278,9 +328,55 @@
     </nb-card>
     }
   </div>
-  <!-- ── Filter bar — only available when a comparison run is selected ── -->
-  @if (comparisonRun && showComparison) {
+  <!-- ── Filter bar ── -->
   <div class="d-flex align-items-center gap-1 flex-wrap mt-1">
+    @if (currentJudgement) {
+    <span class="text-muted font-size-small text-nowrap">{{ 'quality.dataset-detail.judge_filters_label' | transloco }}</span>
+    <button
+      nbButton
+      size="tiny"
+      [status]="judgeFilters.notFaithful ? 'danger' : 'basic'"
+      [ghost]="!judgeFilters.notFaithful"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.judge_not_faithful_filter_tooltip' | transloco"
+      (click)="judgeFilters.notFaithful = !judgeFilters.notFaithful"
+    >
+      {{ 'quality.dataset-detail.judge_not_faithful_button' | transloco }}
+    </button>
+    <button
+      nbButton
+      size="tiny"
+      [status]="judgeFilters.partial ? 'warning' : 'basic'"
+      [ghost]="!judgeFilters.partial"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.judge_partial_filter_tooltip' | transloco"
+      (click)="judgeFilters.partial = !judgeFilters.partial"
+    >
+      {{ 'quality.dataset-detail.judge_partial_button' | transloco }}
+    </button>
+    <button
+      nbButton
+      size="tiny"
+      [status]="judgeFilters.condensation ? 'warning' : 'basic'"
+      [ghost]="!judgeFilters.condensation"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.judge_condensation_filter_tooltip' | transloco"
+      (click)="judgeFilters.condensation = !judgeFilters.condensation"
+    >
+      {{ 'quality.dataset-detail.judge_condensation_button' | transloco }}
+    </button>
+    <button
+      nbButton
+      size="tiny"
+      [status]="judgeFilters.toReview ? 'info' : 'basic'"
+      [ghost]="!judgeFilters.toReview"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.judge_to_review_filter_tooltip' | transloco"
+      (click)="judgeFilters.toReview = !judgeFilters.toReview"
+    >
+      ⚑ {{ 'quality.dataset-detail.judge_to_review_button' | transloco }}
+    </button>
+    } @if (comparisonRun && showComparison) {
     <span class="text-muted font-size-small text-nowrap">{{ 'quality.dataset-detail.show_only_diffs_label' | transloco }}</span>
     <button
       nbButton
@@ -337,11 +433,35 @@
     >
       <i class="bi bi-pencil-fill mr-1"></i> {{ 'quality.dataset-detail.question_button' | transloco }}
     </button>
-    @if (anyFilterActive) {
-    <span class="text-muted font-size-small text-nowrap ml-1"> {{ filteredQuestions.length }} / {{ dataset.questions.length }} </span>
+    @if (currentJudgement && comparisonJudgement) {
+    <button
+      nbButton
+      size="tiny"
+      [status]="filters.verdictDiff ? 'warning' : 'basic'"
+      [ghost]="!filters.verdictDiff"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.verdict_filter_tooltip' | transloco"
+      (click)="filters.verdictDiff = !filters.verdictDiff"
+    >
+      <i class="bi bi-clipboard-check mr-1"></i> {{ 'quality.dataset-detail.verdict_button' | transloco }}
+    </button>
+    } }
+    <span class="flex-grow-1"></span>
+    @if (anyQuestionFilterActive) {
+    <span class="text-muted font-size-small text-nowrap"> {{ filteredQuestions.length }} / {{ dataset.questions.length }} </span>
     }
+    <button
+      nbButton
+      size="tiny"
+      [status]="compactView ? 'primary' : 'basic'"
+      [ghost]="!compactView"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.compact_view_tooltip' | transloco"
+      (click)="toggleCompactView()"
+    >
+      <i class="bi bi-arrows-collapse mr-1"></i> {{ 'quality.dataset-detail.compact_view_button' | transloco }}
+    </button>
   </div>
-  }
 </tock-sticky-menu>
 } @if (!loading) {
 <div class="mt-4">
@@ -355,6 +475,11 @@
     [currentRunActions]="currentRunActions"
     [comparisonRunActions]="showComparison ? comparisonRunActions : null"
     [question]="question"
+    [currentJudgement]="currentQuestionJudgement(question.id)"
+    [comparisonJudgement]="comparisonQuestionJudgement(question.id)"
+    [currentJudgePromptVersion]="currentJudgement?.judgement.promptVersion"
+    [comparisonJudgePromptVersion]="comparisonJudgement?.judgement.promptVersion"
+    [compact]="compactView"
   ></tock-dataset-detail-entry>
   } }
 </div>

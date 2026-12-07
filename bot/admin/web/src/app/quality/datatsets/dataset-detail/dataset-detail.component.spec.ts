@@ -1,5 +1,15 @@
 import { of } from 'rxjs';
-import { Dataset, DatasetRun, DatasetRunState } from '../models';
+import {
+  Dataset,
+  DatasetQuestion,
+  DatasetQuestionJudgement,
+  DatasetQuestionJudgementState,
+  DatasetRun,
+  DatasetRunJudgement,
+  DatasetRunJudgementState,
+  DatasetRunState,
+  JudgeVerdict
+} from '../models';
 import { DatasetDetailComponent } from './dataset-detail.component';
 
 describe('DatasetDetailComponent comparison selection', () => {
@@ -9,10 +19,11 @@ describe('DatasetDetailComponent comparison selection', () => {
   const older = { id: 'older', state: DatasetRunState.COMPLETED, startTime: '2026-10-14T11:00:00Z' } as DatasetRun;
   const active = { id: 'active', state: DatasetRunState.RUNNING, startTime: '2026-10-14T13:00:00Z' } as DatasetRun;
 
-  function open(runs: DatasetRun[], compareRunId: string): void {
-    service = jasmine.createSpyObj('DatasetsService', ['getDataset', 'getRunActions']);
-    service.getDataset.and.returnValue(of({ id: 'dataset', questions: [], runs } as Dataset));
+  function open(runs: DatasetRun[], compareRunId: string, questions: DatasetQuestion[] = [], judgements: Record<string, any> = {}): void {
+    service = jasmine.createSpyObj('DatasetsService', ['getDataset', 'getRunActions', 'getLatestRunJudgement']);
+    service.getDataset.and.returnValue(of({ id: 'dataset', questions, runs } as Dataset));
     service.getRunActions.and.returnValue(of([]));
+    service.getLatestRunJudgement.and.callFake((_datasetId: string, runId: string) => of(judgements[runId] ?? null));
     const route = { snapshot: { queryParams: { compareRunId } } };
     component = new DatasetDetailComponent(null, route as any, null, null, null, service, null, null, null);
     component.fetchDataset('dataset');
@@ -58,5 +69,62 @@ describe('DatasetDetailComponent comparison selection', () => {
   it('does not interpret missing historical compression settings as a change', () => {
     open([{ ...latest, settingsSnapshot: { documentCompressor: { enabled: false } } }, older], older.id);
     expect(component.hasSettingsDiff()).toBeFalse();
+  });
+
+  describe('judge filters', () => {
+    const questions = ['q1', 'q2', 'q3'].map((id) => ({ id, question: id, groundTruth: '' }) as DatasetQuestion);
+    const judged = (questionId: string, verdict: JudgeVerdict, flags: Partial<DatasetQuestionJudgement> = {}) =>
+      ({
+        questionId,
+        state: DatasetQuestionJudgementState.COMPLETED,
+        verdict,
+        groundTruthReviewNeeded: false,
+        unsupportedExtraFacts: false,
+        statusInconsistent: false,
+        condensationIssue: false,
+        condensationFallback: false,
+        polarityIssue: false,
+        ...flags
+      }) as DatasetQuestionJudgement;
+    const judgement = (questionJudgements: DatasetQuestionJudgement[]) =>
+      ({ judgement: { state: DatasetRunJudgementState.COMPLETED }, questions: questionJudgements }) as DatasetRunJudgement;
+
+    beforeEach(() =>
+      open([latest, older], older.id, questions, {
+        latest: judgement([
+          judged('q1', JudgeVerdict.FAITHFUL),
+          judged('q2', JudgeVerdict.NOT_FAITHFUL, { condensationFallback: true }),
+          judged('q3', JudgeVerdict.PARTIALLY_FAITHFUL, { unsupportedExtraFacts: true })
+        ]),
+        older: judgement([judged('q1', JudgeVerdict.FAITHFUL), judged('q2', JudgeVerdict.FAITHFUL)])
+      })
+    );
+
+    it('loads the latest judgement of runs A and B', () => {
+      expect(service.getLatestRunJudgement.calls.allArgs()).toEqual([
+        ['dataset', latest.id],
+        ['dataset', older.id]
+      ]);
+      expect(component.currentQuestionJudgement('q2').verdict).toBe(JudgeVerdict.NOT_FAITHFUL);
+    });
+
+    it('filters run A on its judgement without a comparison', () => {
+      component.showComparison = false;
+      component.judgeFilters.notFaithful = true;
+      expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q2']);
+
+      component.judgeFilters = { notFaithful: false, partial: false, condensation: true, toReview: true };
+      expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q2', 'q3']);
+    });
+
+    it('keeps only the questions whose verdict changes between A and B', () => {
+      component.filters.verdictDiff = true;
+      expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q2']);
+    });
+
+    it('folds every card in compact view', () => {
+      component.toggleCompactView();
+      expect(component.compactView).toBeTrue();
+    });
   });
 });
