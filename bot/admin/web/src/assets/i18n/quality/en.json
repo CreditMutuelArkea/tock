@@ -192,7 +192,8 @@
     "question_filter_tooltip": "Only show questions whose wording differed between Run A and Run B",
     "question_button": "Question",
     "no_entry_found": "No entry found",
-    "run_started_by_tooltip": "Run started by {startedBy} on {date}"
+    "run_started_by_tooltip": "Run started by {startedBy} on {date}",
+    "average_rag_duration_tooltip": "Average RAG duration per answer"
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Ground truth",

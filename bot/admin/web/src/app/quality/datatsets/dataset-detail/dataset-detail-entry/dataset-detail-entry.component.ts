@@ -8,8 +8,7 @@ import {
   SourceInfos
 } from '../../models';
 import { DialogReport } from '../../../../shared/model/dialog-data';
-import { MarkdownDiffService } from '../../services/markdown-diff.service';
-import { markedParserForDiff } from '../../../../shared/utils/markup.utils';
+import { markedParser } from '../../../../shared/utils/markup.utils';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { EventType } from '../../../../core/model/configuration';
 import { TranslocoService } from '@jsverse/transloco';
@@ -69,7 +68,6 @@ export class DatasetDetailEntryComponent implements OnChanges {
 
   @ViewChild('hideableContainer') hideableContainer!: ElementRef;
 
-  private readonly diffService = inject(MarkdownDiffService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly transloco = inject(TranslocoService);
 
@@ -98,7 +96,7 @@ export class DatasetDetailEntryComponent implements OnChanges {
     this.actionTypeTransition = this._computeActionTypeTransition();
     this.questionDiverges = this._computeQuestionDiverges();
 
-    this._generateAnswerDiff();
+    this._renderAnswers();
   }
 
   switchTruncateTitle(): void {
@@ -185,25 +183,21 @@ export class DatasetDetailEntryComponent implements OnChanges {
     return qA.trim() !== qB.trim();
   }
 
-  private async _generateAnswerDiff(): Promise<void> {
+  private _renderAnswers(): void {
     try {
-      const currentText = this.currentAction?.action?.message?.text;
-      const comparisonText = this.comparisonAction?.action?.message?.text;
-
-      if (currentText && comparisonText) {
-        const result = await this.diffService.diff(currentText, comparisonText);
-        this.currentActionAnswer = this.sanitizer.bypassSecurityTrustHtml(markedParserForDiff.parse(result.textA) as string);
-        this.comparisonActionAnswer = this.sanitizer.bypassSecurityTrustHtml(markedParserForDiff.parse(result.textB) as string);
-      } else if (currentText) {
-        this.currentActionAnswer = this.sanitizer.bypassSecurityTrustHtml(markedParserForDiff.parse(currentText) as string);
-      }
+      this.currentActionAnswer = this._renderMarkdown(this.currentAction?.action?.message?.text);
+      this.comparisonActionAnswer = this._renderMarkdown(this.comparisonAction?.action?.message?.text);
     } catch (err) {
-      console.error('Failed to generate answer diff', err);
+      console.error('Failed to render answers', err);
     } finally {
       this.loading = false;
       // Defer height check to the next tick so the DOM reflects the new content
       setTimeout(() => this.checkContentHeight());
     }
+  }
+
+  private _renderMarkdown(text: string | null | undefined): SafeHtml | null {
+    return text ? this.sanitizer.bypassSecurityTrustHtml(markedParser.parse(text) as string) : null;
   }
 
   private _computeSourceDiff(): SourcesDiffResult | null {

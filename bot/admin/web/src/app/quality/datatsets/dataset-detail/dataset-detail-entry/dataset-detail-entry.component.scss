@@ -1,7 +1,5 @@
 :host {
   --hideable-container-inner-shadow: inset 0px -7px 9px -10px rgba(0, 0, 0, 0.3);
-  --diff-added-color: #4d8262;
-  --diff-removed-color: #903535;
   --pre-code-bg-color: var(--background-basic-color-3);
 
   --tag-bg-default: var(--background-basic-color-3);
@@ -18,8 +16,6 @@
 .nb-theme-dark {
   :host {
     --hideable-container-inner-shadow: inset 0px -7px 9px -10px rgba(0, 0, 0, 0.9);
-    --diff-added-color: #c2ffdb;
-    --diff-removed-color: #fbd5d5;
     --pre-code-bg-color: rgb(from var(--background-basic-color-3) r g b / 0.7);
 
     --tag-bg-default: var(--background-basic-color-2);
@@ -33,14 +29,6 @@
     --tag-text-red: #f55624;
     --tag-bg-red: #7d12127d;
   }
-}
-
-:host ::ng-deep span.added {
-  color: var(--diff-added-color);
-}
-
-:host ::ng-deep span.removed {
-  color: var(--diff-removed-color);
 }
 
 :host ::ng-deep .chat-ui-message-content-styling pre code {

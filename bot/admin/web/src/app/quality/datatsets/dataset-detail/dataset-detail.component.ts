@@ -297,6 +297,23 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     return run.note ? `${run.note} — ${description}` : description;
   }
 
+  /** Answer type and RAG status counters of a run, without the empty ones. */
+  runStatusCounters(run: DatasetRun): { key: string; count: number }[] {
+    const stats = run.stats;
+    const statuses = stats.ragAnswerStatusCounts;
+    const counters: [string, number][] = [
+      ['intent_label', stats.nonRagAnswers],
+      ['small_talk_label', statuses.small_talk],
+      ['found_in_context_label', statuses.found_in_context],
+      ['not_found_in_context_label', statuses.not_found_in_context],
+      ['human_escalation_label', statuses.human_escalation],
+      ['out_of_scope_label', statuses.out_of_scope],
+      ['injection_attempt_label', statuses.injection_attempt],
+      ['technical_error_label', statuses.technical_error]
+    ];
+    return counters.filter(([, count]) => count > 0).map(([key, count]) => ({ key: 'quality.dataset-detail.' + key, count }));
+  }
+
   getRunDuration(run: DatasetRun): string {
     if (!run.endTime) return '-';
     const durationMs = new Date(run.endTime).getTime() - new Date(run.startTime).getTime();

@@ -192,7 +192,8 @@
     "question_filter_tooltip": "Afficher uniquement les questions dont la formulation diffère entre l'exécution A et B",
     "question_button": "Question",
     "no_entry_found": "Aucune entrée trouvée",
-    "run_started_by_tooltip": "Exécution démarrée par {startedBy} le {date}"
+    "run_started_by_tooltip": "Exécution démarrée par {startedBy} le {date}",
+    "average_rag_duration_tooltip": "Durée moyenne RAG par réponse"
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Vérité terrain",

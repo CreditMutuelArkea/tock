@@ -22,12 +22,16 @@
         @if (currentRun.note) {
         <div class="run-note font-size-small mt-1">{{ currentRun.note }}</div>
         }
-        <div class="d-flex flex-wrap column-gap-1 justify-content-between text-muted font-size-small mt-1">
-          <span class="text-nowrap">{{ currentRun.startTime | date: 'y/MM/dd - HH:mm' }}</span>
-          <i class="bi bi-chevron-bar-left"></i>
+        <div class="d-flex flex-wrap column-gap-1 text-muted font-size-small mt-1">
+          <span class="text-nowrap">{{ currentRun.startTime | date: 'yy/MM/dd HH:mm' }} → {{ currentRun.endTime | date: 'HH:mm' }}</span>
           <span class="text-nowrap font-weight-bold">{{ getRunDuration(currentRun) }}</span>
-          <i class="bi bi-chevron-bar-right"></i>
-          <span class="text-nowrap">{{ currentRun.endTime | date: 'y/MM/dd - HH:mm' }}</span>
+          @if (currentRun.stats.averageRagDurationSeconds != null) {
+          <span
+            class="text-nowrap"
+            [nbTooltip]="'quality.dataset-detail.average_rag_duration_tooltip' | transloco"
+            >({{ currentRun.stats.averageRagDurationSeconds | number: '1.1-1' }} s/q)</span
+          >
+          }
         </div>
         <div class="d-flex flex-wrap gap-05 justify-content-between mt-2">
           <div
@@ -66,44 +70,9 @@
           </div>
         </div>
         <div class="font-size-xsmall lineHeight-1 text-muted d-flex flex-wrap gap-05 row-gap-05 justify-content-between">
-          <div class="text-nowrap">
-            {{ 'quality.dataset-detail.intent_label' | transloco: { count: currentRun.stats.nonRagAnswers } }}
-          </div>
-          <div class="text-nowrap">
-            {{ 'quality.dataset-detail.small_talk_label' | transloco: { count: currentRun.stats.ragAnswerStatusCounts.small_talk } }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.found_in_context_label'
-                | transloco: { count: currentRun.stats.ragAnswerStatusCounts.found_in_context }
-            }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.not_found_in_context_label'
-                | transloco: { count: currentRun.stats.ragAnswerStatusCounts.not_found_in_context }
-            }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.human_escalation_label'
-                | transloco: { count: currentRun.stats.ragAnswerStatusCounts.human_escalation }
-            }}
-          </div>
-          <div class="text-nowrap">
-            {{ 'quality.dataset-detail.out_of_scope_label' | transloco: { count: currentRun.stats.ragAnswerStatusCounts.out_of_scope } }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.injection_attempt_label'
-                | transloco: { count: currentRun.stats.ragAnswerStatusCounts.injection_attempt }
-            }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.technical_error_label' | transloco: { count: currentRun.stats.ragAnswerStatusCounts.technical_error }
-            }}
-          </div>
+          @for (counter of runStatusCounters(currentRun); track counter.key) {
+          <div class="text-nowrap">{{ counter.key | transloco: { count: counter.count } }}</div>
+          }
         </div>
       </nb-card-body>
       @if (comparableRuns.length > 1) {
@@ -202,12 +171,16 @@
         @if (comparisonRun.note) {
         <div class="run-note font-size-small mt-1">{{ comparisonRun.note }}</div>
         }
-        <div class="d-flex flex-wrap column-gap-1 justify-content-between text-muted font-size-small mt-1">
-          <span class="text-nowrap">{{ comparisonRun.startTime | date: 'y/MM/dd - HH:mm' }}</span>
-          <i class="bi bi-chevron-bar-left"></i>
+        <div class="d-flex flex-wrap column-gap-1 text-muted font-size-small mt-1">
+          <span class="text-nowrap">{{ comparisonRun.startTime | date: 'yy/MM/dd HH:mm' }} → {{ comparisonRun.endTime | date: 'HH:mm' }}</span>
           <span class="text-nowrap font-weight-bold">{{ getRunDuration(comparisonRun) }}</span>
-          <i class="bi bi-chevron-bar-right"></i>
-          <span class="text-nowrap">{{ comparisonRun.endTime | date: 'y/MM/dd - HH:mm' }}</span>
+          @if (comparisonRun.stats.averageRagDurationSeconds != null) {
+          <span
+            class="text-nowrap"
+            [nbTooltip]="'quality.dataset-detail.average_rag_duration_tooltip' | transloco"
+            >({{ comparisonRun.stats.averageRagDurationSeconds | number: '1.1-1' }} s/q)</span
+          >
+          }
         </div>
         <div class="d-flex flex-wrap gap-05 justify-content-between mt-2">
           <div
@@ -243,45 +216,9 @@
           </div>
         </div>
         <div class="font-size-xsmall lineHeight-1 text-muted d-flex flex-wrap gap-05 row-gap-05 justify-content-between">
-          <div class="text-nowrap">
-            {{ 'quality.dataset-detail.intent_label' | transloco: { count: comparisonRun.stats.nonRagAnswers } }}
-          </div>
-          <div class="text-nowrap">
-            {{ 'quality.dataset-detail.small_talk_label' | transloco: { count: comparisonRun.stats.ragAnswerStatusCounts.small_talk } }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.found_in_context_label'
-                | transloco: { count: comparisonRun.stats.ragAnswerStatusCounts.found_in_context }
-            }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.not_found_in_context_label'
-                | transloco: { count: comparisonRun.stats.ragAnswerStatusCounts.not_found_in_context }
-            }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.human_escalation_label'
-                | transloco: { count: comparisonRun.stats.ragAnswerStatusCounts.human_escalation }
-            }}
-          </div>
-          <div class="text-nowrap">
-            {{ 'quality.dataset-detail.out_of_scope_label' | transloco: { count: comparisonRun.stats.ragAnswerStatusCounts.out_of_scope } }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.injection_attempt_label'
-                | transloco: { count: comparisonRun.stats.ragAnswerStatusCounts.injection_attempt }
-            }}
-          </div>
-          <div class="text-nowrap">
-            {{
-              'quality.dataset-detail.technical_error_label'
-                | transloco: { count: comparisonRun.stats.ragAnswerStatusCounts.technical_error }
-            }}
-          </div>
+          @for (counter of runStatusCounters(comparisonRun); track counter.key) {
+          <div class="text-nowrap">{{ counter.key | transloco: { count: counter.count } }}</div>
+          }
         </div>
       </nb-card-body>
       <nb-card-footer class="p-0 background-basic-color-2 d-flex align-items-stretch">
