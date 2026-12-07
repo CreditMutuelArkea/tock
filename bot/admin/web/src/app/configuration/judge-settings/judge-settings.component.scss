@@ -22,6 +22,12 @@
   justify-content: end;
 }
 
+// Bootstrap's .small is relative to the large card header font: set an absolute size instead.
+.judge-version {
+  font-size: 0.8125rem;
+  font-weight: normal;
+}
+
 .judge-variable {
   display: inline-block;
   margin: 0 0.25rem 0.25rem 0;

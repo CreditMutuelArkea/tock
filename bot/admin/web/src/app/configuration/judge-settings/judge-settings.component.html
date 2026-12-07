@@ -90,24 +90,41 @@
 
           @if (isDedicatedModel) {
           <div class="mt-3">
-            <tock-form-control
-              name="llmProvider"
-              [controls]="llmProvider"
-              [required]="true"
-              [showError]="isSubmitted"
-            >
-              <nb-radio-group
-                formControlName="llmProvider"
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+              <tock-form-control
                 name="llmProvider"
-                class="d-flex"
+                [controls]="llmProvider"
+                [required]="true"
+                [showError]="isSubmitted"
               >
-                @for (engine of engineConfigurations; track engine) {
-                <nb-radio [value]="engine.key">
-                  {{ engine.label }}
-                </nb-radio>
-                }
-              </nb-radio-group>
-            </tock-form-control>
+                <nb-radio-group
+                  formControlName="llmProvider"
+                  name="llmProvider"
+                  class="d-flex"
+                >
+                  @for (engine of engineConfigurations; track engine) {
+                  <nb-radio [value]="engine.key">
+                    {{ engine.label }}
+                  </nb-radio>
+                  }
+                </nb-radio-group>
+              </tock-form-control>
+              @if (answeringLlmSetting) {
+              <button
+                nbButton
+                ghost
+                size="small"
+                status="primary"
+                type="button"
+                class="mt-1"
+                [nbTooltip]="'configuration.judge-settings.copyAnsweringSettingTooltip' | transloco"
+                (click)="copyAnsweringSetting()"
+              >
+                <nb-icon icon="copy"></nb-icon>
+                {{ 'configuration.judge-settings.copyAnsweringSetting' | transloco }}
+              </button>
+              }
+            </div>
             @if (currentLlmProvider) {
             <div class="row mb-1">
               @for (param of currentLlmProvider.params; track param) {
@@ -134,7 +151,7 @@
         <nb-card-header class="d-flex justify-content-between align-items-center">
           {{ 'configuration.judge-settings.promptTitle' | transloco }}
           @if (settingsBackup?.promptVersion) {
-          <span class="text-muted small">
+          <span class="judge-version text-muted">
             {{ 'configuration.judge-settings.currentVersion' | transloco: { version: settingsBackup.promptVersion } }}
             @if (currentPromptVersion) { · {{ currentPromptVersion.createdAt | date: 'yy/MM/dd HH:mm' }} · {{ currentPromptVersion.createdBy }} }
           </span>

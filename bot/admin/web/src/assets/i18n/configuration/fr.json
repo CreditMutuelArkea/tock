@@ -44,6 +44,8 @@
     "useAnsweringModel": "Utiliser le modèle d'answering du bot",
     "noAnsweringModel": "aucun modèle RAG configuré",
     "useDedicatedModel": "Utiliser un modèle dédié",
+    "copyAnsweringSetting": "Reprendre les réglages du modèle d'answering",
+    "copyAnsweringSettingTooltip": "Remplace les réglages ci-dessous par ceux du modèle d'answering du bot, pour les ajuster (niveau de raisonnement, température...)",
     "selfEvaluationWarning": "Un juge qui utilise le même modèle que le bot évalue ses propres réponses : ce biais d'auto-évaluation peut le rendre indulgent. Préférez un modèle distinct quand il est disponible.",
     "promptTitle": "Prompt du juge",
     "currentVersion": "Version courante : v{{version}}",

@@ -83,6 +83,39 @@ describe('JudgeSettingsComponent', () => {
     expect(rest.post).not.toHaveBeenCalled();
   });
 
+  it('should start a dedicated model from the answering model settings', () => {
+    component.answeringLlmSetting = {
+      provider: 'OpenAI',
+      apiKey: 'key',
+      baseUrl: 'https://api.openai.com/v1',
+      model: 'gpt',
+      reasoningEffort: 'low',
+      temperature: 0.2
+    } as any;
+
+    component.modelMode.setValue(JudgeModelMode.dedicated);
+
+    expect(component.llmProvider.value).toEqual('OpenAI' as any);
+    expect(component.form.controls.llmSetting.value).toEqual(jasmine.objectContaining({ model: 'gpt', reasoningEffort: 'low', apiKey: 'key' }));
+
+    component.form.controls.llmSetting.get('reasoningEffort').setValue('high');
+    expect((component.answeringLlmSetting as any).reasoningEffort).toEqual('low');
+  });
+
+  it('should keep the saved dedicated model when loading the settings', () => {
+    component.answeringLlmSetting = { provider: 'OpenAI', model: 'answering' } as any;
+    component.initForm({
+      id: 'id',
+      namespace: 'ns',
+      botId: 'bot',
+      llmSetting: { provider: 'OpenAI', model: 'judge' } as any,
+      prompt: { formatter: 'jinja2' as any, template: JudgeDefaultPrompt },
+      promptVersion: 1
+    });
+
+    expect(component.form.controls.llmSetting.get('model').value).toEqual('judge');
+  });
+
   it('should announce a new version only when the template changes', () => {
     component.settingsBackup = {
       id: 'id',

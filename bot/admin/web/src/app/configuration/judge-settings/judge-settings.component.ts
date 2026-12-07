@@ -70,6 +70,7 @@ export class JudgeSettingsComponent implements OnInit, OnDestroy {
 
   isSubmitted: boolean = false;
   loading: boolean = false;
+  private initializingForm: boolean = false;
 
   form = new FormGroup<JudgeSettingsForm>({
     modelMode: new FormControl(JudgeModelMode.answering),
@@ -114,6 +115,10 @@ export class JudgeSettingsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.modelMode.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((mode: JudgeModelMode) => {
       this.setModelModeValidators(mode);
+      // Switching to a dedicated model starts from the answering model settings, to tune them.
+      if (mode === JudgeModelMode.dedicated && !this.initializingForm && !this.llmProvider.value && this.answeringLlmSetting) {
+        this.copyAnsweringSetting();
+      }
     });
 
     this.llmProvider.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((engine: AiEngineProvider) => {
@@ -203,7 +208,26 @@ export class JudgeSettingsComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Fill the dedicated model settings with a copy of the answering model settings. */
+  copyAnsweringSetting(): void {
+    if (!this.answeringLlmSetting) return;
+    const setting = deepCopy(this.answeringLlmSetting);
+    // The provider change rebuilds the llmSetting controls before they are filled.
+    this.llmProvider.setValue(setting.provider);
+    this.form.controls.llmSetting.patchValue(setting);
+    this.form.markAsDirty();
+  }
+
   initForm(settings: JudgeSettings): void {
+    this.initializingForm = true;
+    try {
+      this.patchForm(settings);
+    } finally {
+      this.initializingForm = false;
+    }
+  }
+
+  private patchForm(settings: JudgeSettings): void {
     if (settings.llmSetting) {
       this.initFormSettings(settings.llmSetting.provider);
       this.form.patchValue({
