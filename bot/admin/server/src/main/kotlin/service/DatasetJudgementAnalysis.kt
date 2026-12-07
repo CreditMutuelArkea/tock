@@ -72,6 +72,8 @@ internal data class JudgedQuestionInputs(
     fun length(): Long =
         listOf(userQuestion, condensation.condensedQuestion.orEmpty(), groundTruth, answer, status, answeringPrompt)
             .sumOf { it.length.toLong() } + condensation.keywords.sumOf { it.length.toLong() + 2 }
+
+    val groundTruthMissing: Boolean get() = groundTruth.isBlank()
 }
 
 internal sealed interface QuestionPreparation {
@@ -144,17 +146,20 @@ internal data class JudgementFlags(
 /**
  * Derive the typed fields of a judged question. On a condensation fallback, the judge's
  * condensation check is ignored: it compared the raw question with itself.
+ * Without a ground truth, the judge's ground truth review flag is ignored: it reports the
+ * missing ground truth itself, which [DatasetQuestionJudgement.groundTruthMissing] already tells.
  */
 internal fun analyzeJudgement(
     output: JudgeOutput,
     condensationFallback: Boolean,
     answerStatus: String,
+    groundTruthMissing: Boolean = false,
 ): JudgementFlags {
     val condensationIssue = !condensationFallback && output.condensationCheck.result == JudgeCondensationResult.ISSUE
     val statusInconsistent = output.statusCheck.result == JudgeStatusCheckResult.INCONSISTENT
     return JudgementFlags(
         verdict = output.verdict,
-        groundTruthReviewNeeded = output.groundTruthReviewNeeded,
+        groundTruthReviewNeeded = !groundTruthMissing && output.groundTruthReviewNeeded,
         unsupportedExtraFacts = output.unsupportedExtraFacts,
         statusInconsistent = statusInconsistent,
         condensationIssue = condensationIssue,
@@ -197,6 +202,25 @@ internal fun probableCause(
     }
 }
 
+/**
+ * How many facts of the answer the retrieved documents support: the ground truth facts it states
+ * and its extra facts. Independent of the ground truth when there is none (every fact is then an extra fact).
+ */
+internal data class AnswerGrounding(
+    val answerFacts: Int,
+    val groundedFacts: Int,
+)
+
+internal fun JudgeOutput.answerGrounding(): AnswerGrounding {
+    val inContext =
+        groundTruthFacts.filter { it.status == JudgeFactStatus.STATED }.map { it.inContext } +
+            extraFactsInAnswer.map { it.inContext }
+    return AnswerGrounding(answerFacts = inContext.size, groundedFacts = inContext.count { it })
+}
+
+/** True when the answer leaves a sub-question of the user question unaddressed. */
+internal fun JudgeOutput.incompleteAnswer(): Boolean = subQuestions.any { !it.addressedByAnswer }
+
 internal fun List<DatasetQuestionJudgement>.toJudgementStats(): DatasetRunJudgementStatsDTO {
     val judged = filter { it.state == DatasetQuestionJudgementState.COMPLETED }
     return DatasetRunJudgementStatsDTO(
@@ -207,6 +231,7 @@ internal fun List<DatasetQuestionJudgement>.toJudgementStats(): DatasetRunJudgem
         failedQuestions = count { it.state == DatasetQuestionJudgementState.FAILED },
         verdictCounts = JudgeVerdict.entries.associateWith { verdict -> judged.count { it.verdict == verdict } },
         skipReasonCounts = JudgementSkipReason.entries.associateWith { reason -> count { it.skipReason == reason } },
+        groundTruthMissing = judged.count { it.groundTruthMissing },
         groundTruthReviewNeeded = judged.count { it.groundTruthReviewNeeded },
         unsupportedExtraFacts = judged.count { it.unsupportedExtraFacts },
         statusInconsistent = judged.count { it.statusInconsistent },

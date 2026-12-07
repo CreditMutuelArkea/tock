@@ -17,7 +17,7 @@
 import { Component, Input, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { DatasetQuestionJudgement, DatasetQuestionJudgementState, JudgeGroundTruthFact } from '../../models';
-import { JUDGE_VERDICT_STATUS } from '../../judge-utils';
+import { JUDGE_VERDICT_STATUS, judgeVerdictLabelKey } from '../../judge-utils';
 
 /** The LLM judgement of one answer: folded on one line, unfolded with its details. */
 @Component({
@@ -31,6 +31,7 @@ export class QuestionJudgementComponent {
 
   readonly JudgementState = DatasetQuestionJudgementState;
   readonly verdictStatus = JUDGE_VERDICT_STATUS;
+  readonly verdictLabelKey = judgeVerdictLabelKey;
 
   @Input() judgement: DatasetQuestionJudgement | null = null;
   @Input() promptVersion: number | null = null;
@@ -63,6 +64,10 @@ export class QuestionJudgementComponent {
 
   get unsupportedExtraFacts() {
     return this.judgement?.output?.extraFactsInAnswer?.filter((fact) => !fact.inContext) ?? [];
+  }
+
+  get unaddressedSubQuestions() {
+    return this.judgement?.output?.subQuestions?.filter((subQuestion) => !subQuestion.addressedByAnswer) ?? [];
   }
 
   factIcon(fact: JudgeGroundTruthFact): string {

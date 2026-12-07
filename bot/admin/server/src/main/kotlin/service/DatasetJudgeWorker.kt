@@ -193,10 +193,11 @@ internal class DatasetJudgementProcessor(
             )
         }
 
-        val flags = analyzeJudgement(output, inputs.condensation.isFallback, inputs.status)
+        val flags = analyzeJudgement(output, inputs.condensation.isFallback, inputs.status, inputs.groundTruthMissing)
         return withCondensation.copy(
             state = DatasetQuestionJudgementState.COMPLETED,
             verdict = flags.verdict,
+            groundTruthMissing = inputs.groundTruthMissing,
             groundTruthReviewNeeded = flags.groundTruthReviewNeeded,
             unsupportedExtraFacts = flags.unsupportedExtraFacts,
             statusInconsistent = flags.statusInconsistent,

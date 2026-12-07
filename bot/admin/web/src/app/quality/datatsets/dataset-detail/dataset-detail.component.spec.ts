@@ -92,11 +92,11 @@ describe('DatasetDetailComponent comparison selection', () => {
     beforeEach(() =>
       open([latest, older], older.id, questions, {
         latest: judgement([
-          judged('q1', JudgeVerdict.FAITHFUL),
-          judged('q2', JudgeVerdict.NOT_FAITHFUL, { condensationFallback: true }),
-          judged('q3', JudgeVerdict.PARTIALLY_FAITHFUL, { unsupportedExtraFacts: true })
+          judged('q1', JudgeVerdict.NOT_EVALUABLE, { groundTruthMissing: true, answerFacts: 2, groundedFacts: 2 }),
+          judged('q2', JudgeVerdict.NOT_FAITHFUL, { condensationFallback: true, incompleteAnswer: true }),
+          judged('q3', JudgeVerdict.PARTIALLY_FAITHFUL, { unsupportedExtraFacts: true, answerFacts: 3, groundedFacts: 2 })
         ]),
-        older: judgement([judged('q1', JudgeVerdict.FAITHFUL), judged('q2', JudgeVerdict.FAITHFUL)])
+        older: judgement([judged('q1', JudgeVerdict.NOT_EVALUABLE, { groundTruthMissing: true }), judged('q2', JudgeVerdict.FAITHFUL)])
       })
     );
 
@@ -113,8 +113,20 @@ describe('DatasetDetailComponent comparison selection', () => {
       component.judgeFilters.notFaithful = true;
       expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q2']);
 
-      component.judgeFilters = { notFaithful: false, partial: false, condensation: true, toReview: true };
+      component.judgeFilters = { ...component.judgeFilters, notFaithful: false, condensation: true, toReview: true };
       expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q2', 'q3']);
+    });
+
+    it('filters run A on the indicators that do not need a ground truth', () => {
+      component.showComparison = false;
+      component.judgeFilters.ungrounded = true;
+      expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q3']);
+
+      component.judgeFilters = { ...component.judgeFilters, ungrounded: false, noGroundTruth: true };
+      expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q1']);
+
+      component.judgeFilters = { ...component.judgeFilters, noGroundTruth: false, incomplete: true };
+      expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q2']);
     });
 
     it('keeps only the questions whose verdict changes between A and B', () => {

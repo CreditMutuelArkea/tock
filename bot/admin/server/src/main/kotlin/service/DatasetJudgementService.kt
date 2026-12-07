@@ -218,13 +218,18 @@ object DatasetJudgementService {
             stats = questionJudgements.toJudgementStats(),
         )
 
-    private fun DatasetQuestionJudgement.toDTO(): DatasetQuestionJudgementDTO =
-        DatasetQuestionJudgementDTO(
+    private fun DatasetQuestionJudgement.toDTO(): DatasetQuestionJudgementDTO {
+        val grounding = output?.answerGrounding()
+        return DatasetQuestionJudgementDTO(
             questionId = questionId,
             state = state,
             skipReason = skipReason,
             verdict = verdict,
+            groundTruthMissing = groundTruthMissing,
             groundTruthReviewNeeded = groundTruthReviewNeeded,
+            answerFacts = grounding?.answerFacts,
+            groundedFacts = grounding?.groundedFacts,
+            incompleteAnswer = output?.incompleteAnswer() ?: false,
             unsupportedExtraFacts = unsupportedExtraFacts,
             statusInconsistent = statusInconsistent,
             condensationIssue = condensationIssue,
@@ -237,4 +242,5 @@ object DatasetJudgementService {
             error = error,
             endedAt = endedAt,
         )
+    }
 }

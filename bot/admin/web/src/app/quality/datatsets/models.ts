@@ -104,6 +104,7 @@ export interface DatasetRunJudgementStats {
   failedQuestions: number;
   verdictCounts: Record<JudgeVerdict, number>;
   skipReasonCounts: Record<JudgementSkipReason, number>;
+  groundTruthMissing?: number;
   groundTruthReviewNeeded: number;
   unsupportedExtraFacts: number;
   statusInconsistent: number;
@@ -165,7 +166,14 @@ export interface DatasetQuestionJudgement {
   state: DatasetQuestionJudgementState;
   skipReason?: JudgementSkipReason | null;
   verdict?: JudgeVerdict | null;
+  /** The question had no ground truth when it was judged. */
+  groundTruthMissing?: boolean;
   groundTruthReviewNeeded: boolean;
+  /** Facts of the answer listed by the judge, and those the retrieved documents support. */
+  answerFacts?: number | null;
+  groundedFacts?: number | null;
+  /** The answer leaves a sub-question unaddressed. */
+  incompleteAnswer?: boolean;
   unsupportedExtraFacts: boolean;
   statusInconsistent: boolean;
   condensationIssue: boolean;

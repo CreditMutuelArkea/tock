@@ -9,7 +9,7 @@
     <span
       class="verdict-pill"
       [ngClass]="'verdict-pill--' + verdictStatus[judgement.verdict]"
-      >{{ 'quality.dataset-judge.verdicts.' + judgement.verdict | transloco }}</span
+      >{{ verdictLabelKey(judgement) | transloco }}</span
     >
     } @else {
     <span
@@ -45,6 +45,24 @@
   @if (unfolded) {
   <div class="judgement-detail font-size-small">
     @if (judgement.output; as output) {
+    @if (judgement.groundTruthMissing) {
+    <!-- Without ground truth, every fact of the answer is an extra fact: show them all with their grounding -->
+    <div class="section">
+      <div class="section-title">{{ 'quality.dataset-judge.answer_facts' | transloco }}</div>
+      @for (fact of output.extraFactsInAnswer; track $index) {
+      <div class="fact">
+        <nb-icon
+          [icon]="fact.inContext ? 'check-circle' : 'exclamation-triangle'"
+          [ngClass]="fact.inContext ? 'text-success' : 'text-danger'"
+          [nbTooltip]="(fact.inContext ? 'quality.dataset-judge.in_context' : 'quality.dataset-judge.not_in_context') | transloco"
+        ></nb-icon>
+        <span [class.text-danger]="!fact.inContext">{{ fact.fact }}</span>
+      </div>
+      } @empty {
+      <div class="text-muted">{{ 'quality.dataset-judge.no_answer_fact' | transloco }}</div>
+      }
+    </div>
+    } @else {
     <!-- Ground truth facts -->
     <div class="section">
       <div class="section-title">{{ 'quality.dataset-judge.ground_truth_facts' | transloco }}</div>
@@ -73,6 +91,19 @@
       <div class="fact text-danger">
         <nb-icon icon="exclamation-triangle"></nb-icon>
         {{ fact.fact }}
+      </div>
+      }
+    </div>
+    }
+    }
+
+    @if (unaddressedSubQuestions.length) {
+    <div class="section">
+      <div class="section-title text-warning">{{ 'quality.dataset-judge.unaddressed_sub_questions' | transloco }}</div>
+      @for (subQuestion of unaddressedSubQuestions; track $index) {
+      <div class="fact text-warning">
+        <nb-icon icon="dash-circle"></nb-icon>
+        {{ subQuestion.subQuestion }}
       </div>
       }
     </div>

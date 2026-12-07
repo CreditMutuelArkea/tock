@@ -15,7 +15,7 @@ import {
   JudgeVerdict,
   JudgementProbableCause
 } from '../models';
-import { judgeFlagCount, questionNeedsReview } from '../judge-utils';
+import { isAnswerUngrounded, judgeFlagCount, questionNeedsReview } from '../judge-utils';
 import { SettingsService } from '../../../core-nlp/settings.service';
 import { DialogService } from '../../../core-nlp/dialog.service';
 import { DatasetDetailSettingsDiffComponent, SettingsDiffCurrentTabs } from './settings-diff/settings-diff.component';
@@ -43,6 +43,9 @@ interface JudgeFilters {
   partial: boolean;
   condensation: boolean;
   toReview: boolean;
+  ungrounded: boolean;
+  incomplete: boolean;
+  noGroundTruth: boolean;
 }
 
 @Component({
@@ -88,7 +91,10 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     notFaithful: false,
     partial: false,
     condensation: false,
-    toReview: false
+    toReview: false,
+    ungrounded: false,
+    incomplete: false,
+    noGroundTruth: false
   };
 
   /** Fold state applied to every question card by the "fold all / unfold all" button; cards start folded. */
@@ -198,7 +204,10 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
       (this.judgeFilters.notFaithful && judgement.verdict === JudgeVerdict.NOT_FAITHFUL) ||
       (this.judgeFilters.partial && judgement.verdict === JudgeVerdict.PARTIALLY_FAITHFUL) ||
       (this.judgeFilters.condensation && (judgement.condensationIssue || judgement.condensationFallback)) ||
-      (this.judgeFilters.toReview && questionNeedsReview(judgement))
+      (this.judgeFilters.toReview && questionNeedsReview(judgement)) ||
+      (this.judgeFilters.ungrounded && isAnswerUngrounded(judgement)) ||
+      (this.judgeFilters.incomplete && !!judgement.incompleteAnswer) ||
+      (this.judgeFilters.noGroundTruth && !!judgement.groundTruthMissing)
     );
   }
 

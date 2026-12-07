@@ -32,6 +32,7 @@ data class DatasetRunJudgementStatsDTO(
     val failedQuestions: Int,
     val verdictCounts: Map<JudgeVerdict, Int>,
     val skipReasonCounts: Map<JudgementSkipReason, Int>,
+    val groundTruthMissing: Int,
     val groundTruthReviewNeeded: Int,
     val unsupportedExtraFacts: Int,
     val statusInconsistent: Int,
@@ -60,7 +61,14 @@ data class DatasetQuestionJudgementDTO(
     val state: DatasetQuestionJudgementState,
     val skipReason: JudgementSkipReason? = null,
     val verdict: JudgeVerdict? = null,
+    val groundTruthMissing: Boolean = false,
     val groundTruthReviewNeeded: Boolean,
+    /** Facts of the answer listed by the judge (ground truth facts it states and extra facts); null if not judged. */
+    val answerFacts: Int? = null,
+    /** Facts of the answer supported by the retrieved documents; null if not judged. */
+    val groundedFacts: Int? = null,
+    /** The answer leaves a sub-question of the user question unaddressed. */
+    val incompleteAnswer: Boolean = false,
     val unsupportedExtraFacts: Boolean,
     val statusInconsistent: Boolean,
     val condensationIssue: Boolean,

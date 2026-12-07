@@ -14,8 +14,18 @@
  * limitations under the License.
  */
 
-import { DatasetRunJudgementState, DatasetRunJudgementStats, JudgeVerdict } from './models';
-import { isJudgementActive, judgeFlagCount, judgeNotJudgedCount, judgeProcessedCount, judgeVerdictSegments } from './judge-utils';
+import { DatasetQuestionJudgement, DatasetRunJudgementState, DatasetRunJudgementStats, JudgeVerdict } from './models';
+import {
+  answerGroundingStatus,
+  isAnswerUngrounded,
+  isJudgementActive,
+  judgeFlagCount,
+  judgeNotJudgedCount,
+  judgeProcessedCount,
+  judgeVerdictLabelKey,
+  judgeVerdictSegments,
+  ragAnswerStatusLevel
+} from './judge-utils';
 
 describe('judge utils', () => {
   const stats = {
@@ -53,5 +63,30 @@ describe('judge utils', () => {
     expect(isJudgementActive({ state: DatasetRunJudgementState.RUNNING } as any)).toBeTrue();
     expect(isJudgementActive({ state: DatasetRunJudgementState.COMPLETED } as any)).toBeFalse();
     expect(isJudgementActive(null)).toBeFalse();
+  });
+
+  it('labels a judgement without ground truth as "no reference"', () => {
+    const notEvaluable = { verdict: JudgeVerdict.NOT_EVALUABLE } as DatasetQuestionJudgement;
+    expect(judgeVerdictLabelKey(notEvaluable)).toBe('quality.dataset-judge.verdicts.NOT_EVALUABLE');
+    expect(judgeVerdictLabelKey({ ...notEvaluable, groundTruthMissing: true })).toBe('quality.dataset-judge.verdicts.NO_GROUND_TRUTH');
+  });
+
+  it('rates the answer grounding', () => {
+    const grounding = (groundedFacts: number, answerFacts: number) => ({ groundedFacts, answerFacts }) as DatasetQuestionJudgement;
+    expect(answerGroundingStatus(grounding(3, 3))).toBe('success');
+    expect(answerGroundingStatus(grounding(2, 3))).toBe('warning');
+    expect(answerGroundingStatus(grounding(1, 3))).toBe('danger');
+    expect(answerGroundingStatus(grounding(0, 0))).toBeNull();
+    expect(answerGroundingStatus(null)).toBeNull();
+    expect(isAnswerUngrounded(grounding(2, 3))).toBeTrue();
+    expect(isAnswerUngrounded(grounding(3, 3))).toBeFalse();
+    expect(isAnswerUngrounded({} as DatasetQuestionJudgement)).toBeFalse();
+  });
+
+  it('colors the RAG answer statuses', () => {
+    expect(ragAnswerStatusLevel('found_in_context')).toBe('success');
+    expect(ragAnswerStatusLevel('not_found_in_context')).toBe('warning');
+    expect(ragAnswerStatusLevel('technical_error')).toBe('danger');
+    expect(ragAnswerStatusLevel('small_talk')).toBe('basic');
   });
 });

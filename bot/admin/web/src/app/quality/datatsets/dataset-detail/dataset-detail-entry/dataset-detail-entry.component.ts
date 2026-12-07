@@ -8,7 +8,7 @@ import {
   SourcesDiffResult,
   SourceInfos
 } from '../../models';
-import { JUDGE_VERDICT_STATUS } from '../../judge-utils';
+import { JUDGE_VERDICT_STATUS, answerGroundingStatus, judgeVerdictLabelKey, ragAnswerStatusLevel } from '../../judge-utils';
 import { DialogReport } from '../../../../shared/model/dialog-data';
 import { markedParser } from '../../../../shared/utils/markup.utils';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -44,6 +44,13 @@ export class DatasetDetailEntryComponent implements OnChanges {
   }
 
   readonly verdictStatus = JUDGE_VERDICT_STATUS;
+  readonly verdictLabelKey = judgeVerdictLabelKey;
+  readonly groundingStatus = answerGroundingStatus;
+  readonly answerStatusLevel = ragAnswerStatusLevel;
+
+  /** Status of the RAG answer of each run (found_in_context, not_found_in_context...), null for a non RAG answer. */
+  currentAnswerStatus: string | null = null;
+  comparisonAnswerStatus: string | null = null;
 
   get hasJudgement(): boolean {
     return !!this.currentJudgement || !!this.comparisonJudgement;
@@ -94,6 +101,9 @@ export class DatasetDetailEntryComponent implements OnChanges {
 
     this.currentActionDisplayState = this._computeDisplayState(this.currentAction);
     this.comparisonActionDisplayState = this._computeDisplayState(this.comparisonAction);
+
+    this.currentAnswerStatus = this._answerStatus(this.currentAction);
+    this.comparisonAnswerStatus = this._answerStatus(this.comparisonAction);
 
     this.currentAnnotationDialog = this._buildAnnotationDialog(this.currentAction);
     this.comparisonAnnotationDialog = this._buildAnnotationDialog(this.comparisonAction);
@@ -302,6 +312,11 @@ export class DatasetDetailEntryComponent implements OnChanges {
   private _buildAnnotationDialog(runAction: DatasetRunAction | null): DialogReport | null {
     if (!runAction?.dialogId || !runAction.action) return null;
     return { id: runAction.dialogId, actions: [runAction.action] } as unknown as DialogReport;
+  }
+
+  private _answerStatus(runAction: DatasetRunAction | null): string | null {
+    if (!runAction?.action?.metadata?.isGenAiRagAnswer) return null;
+    return runAction.action.ragDebug?.answer?.status ?? null;
   }
 
   private _computeDisplayState(action: DatasetRunAction | null): DatasetRunActionDisplayState | null {

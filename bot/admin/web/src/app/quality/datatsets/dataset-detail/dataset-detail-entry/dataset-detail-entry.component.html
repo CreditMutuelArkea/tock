@@ -28,23 +28,14 @@
           }
         </div>
 
-        <div class="d-flex gap-05">
-          @if (currentJudgement?.verdict) {
-          <span
-            class="verdict-pill text-nowrap"
-            [ngClass]="'verdict-pill--' + verdictStatus[currentJudgement.verdict]"
-            [nbTooltip]="'quality.dataset-detail-entry.verdict_a_tooltip' | transloco"
-          >
-            A · {{ 'quality.dataset-judge.verdicts.' + currentJudgement.verdict | transloco }}
-          </span>
-          } @if (comparisonAction && comparisonJudgement?.verdict) {
-          <span
-            class="verdict-pill text-nowrap"
-            [ngClass]="'verdict-pill--' + verdictStatus[comparisonJudgement.verdict]"
-            [nbTooltip]="'quality.dataset-detail-entry.verdict_b_tooltip' | transloco"
-          >
-            B · {{ 'quality.dataset-judge.verdicts.' + comparisonJudgement.verdict | transloco }}
-          </span>
+        <div class="d-flex flex-wrap justify-content-end gap-05">
+          <ng-container
+            *ngTemplateOutlet="runPills; context: { side: 'A', status: currentAnswerStatus, judgement: currentJudgement }"
+          ></ng-container>
+          @if (comparisonAction) {
+          <ng-container
+            *ngTemplateOutlet="runPills; context: { side: 'B', status: comparisonAnswerStatus, judgement: comparisonJudgement }"
+          ></ng-container>
           } @if (questionDiverges) {
           <span
             class="tag text-nowrap changed"
@@ -344,3 +335,49 @@
     }
   </nb-card-body>
 </nb-card>
+
+<!-- Summary of one run in the header: answer status, judge verdict, answer grounding, completeness. -->
+<ng-template
+  #runPills
+  let-side="side"
+  let-status="status"
+  let-judgement="judgement"
+>
+  @if (status || judgement?.verdict) {
+  <span class="run-pills">
+    <span class="run-pills-label">{{ side }}</span>
+    @if (status) {
+    <span
+      class="verdict-pill text-nowrap"
+      [ngClass]="'verdict-pill--' + answerStatusLevel(status)"
+      [nbTooltip]="'quality.dataset-detail-entry.answer_status_tooltip' | transloco: { side: side }"
+    >
+      {{ 'quality.dataset-detail-entry.answer_statuses.' + status | transloco }}
+    </span>
+    } @if (judgement?.verdict) {
+    <span
+      class="verdict-pill text-nowrap"
+      [ngClass]="'verdict-pill--' + verdictStatus[judgement.verdict]"
+      [nbTooltip]="'quality.dataset-detail-entry.verdict_tooltip' | transloco: { side: side }"
+    >
+      {{ verdictLabelKey(judgement) | transloco }}
+    </span>
+    } @if (groundingStatus(judgement); as grounding) {
+    <span
+      class="verdict-pill text-nowrap"
+      [ngClass]="'verdict-pill--' + grounding"
+      [nbTooltip]="'quality.dataset-detail-entry.grounding_tooltip' | transloco: { grounded: judgement.groundedFacts, total: judgement.answerFacts }"
+    >
+      <i class="bi bi-file-earmark-check"></i> {{ judgement.groundedFacts }}/{{ judgement.answerFacts }}
+    </span>
+    } @if (judgement?.incompleteAnswer) {
+    <span
+      class="verdict-pill verdict-pill--warning text-nowrap"
+      [nbTooltip]="'quality.dataset-detail-entry.incomplete_tooltip' | transloco"
+    >
+      {{ 'quality.dataset-detail-entry.incomplete_label' | transloco }}
+    </span>
+    }
+  </span>
+  }
+</ng-template>

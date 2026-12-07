@@ -31,9 +31,11 @@ import ai.tock.bot.admin.service.DatasetJudgementFixtures.ragAnswer
 import ai.tock.bot.admin.service.DatasetJudgementFixtures.ragDebug
 import ai.tock.bot.admin.service.DatasetJudgementFixtures.resolved
 import ai.tock.genai.orchestratorclient.responses.JudgeCondensationResult
+import ai.tock.genai.orchestratorclient.responses.JudgeExtraFact
 import ai.tock.genai.orchestratorclient.responses.JudgeFactImportance
 import ai.tock.genai.orchestratorclient.responses.JudgeFactStatus
 import ai.tock.genai.orchestratorclient.responses.JudgeStatusCheckResult
+import ai.tock.genai.orchestratorclient.responses.JudgeSubQuestion
 import ai.tock.genai.orchestratorclient.responses.JudgeVerdict
 import org.junit.jupiter.api.Test
 import org.litote.kmongo.newId
@@ -124,6 +126,40 @@ class DatasetJudgementAnalysisTest {
         assertEquals(JudgeVerdict.PARTIALLY_FAITHFUL, flags.verdict)
         assertTrue(flags.condensationIssue && flags.statusInconsistent && flags.polarityIssue)
         assertTrue(flags.groundTruthReviewNeeded && flags.unsupportedExtraFacts)
+    }
+
+    @Test
+    fun `without a ground truth the judge review flag is ignored`() {
+        val missing = prepareQuestion(questionResult("q1"), resolved(ragAnswer()), datasetQuestion.copy(groundTruth = " "))
+        assertTrue(assertIs<QuestionPreparation.Ready>(missing).inputs.groundTruthMissing)
+
+        val judged = output(verdict = JudgeVerdict.NOT_EVALUABLE, facts = emptyList(), groundTruthReviewNeeded = true)
+        assertFalse(analyzeJudgement(judged, false, "found_in_context", groundTruthMissing = true).groundTruthReviewNeeded)
+        assertTrue(analyzeJudgement(judged, false, "found_in_context", groundTruthMissing = false).groundTruthReviewNeeded)
+    }
+
+    @Test
+    fun `answer grounding counts the stated ground truth facts and the extra facts`() {
+        val judged =
+            output(
+                facts =
+                    listOf(
+                        fact(status = JudgeFactStatus.STATED, inContext = true),
+                        fact(status = JudgeFactStatus.STATED, inContext = false),
+                        fact(status = JudgeFactStatus.OMITTED, inContext = true),
+                    ),
+            ).copy(extraFactsInAnswer = listOf(JudgeExtraFact("extra", false, true), JudgeExtraFact("unsupported", false, false)))
+
+        assertEquals(AnswerGrounding(answerFacts = 4, groundedFacts = 2), judged.answerGrounding())
+    }
+
+    @Test
+    fun `an answer is incomplete when it leaves a sub-question unaddressed`() {
+        val addressed = JudgeSubQuestion("a", addressedByGroundTruth = false, addressedByAnswer = true)
+        val ignored = JudgeSubQuestion("b", addressedByGroundTruth = false, addressedByAnswer = false)
+
+        assertFalse(output().copy(subQuestions = listOf(addressed)).incompleteAnswer())
+        assertTrue(output().copy(subQuestions = listOf(addressed, ignored)).incompleteAnswer())
     }
 
     @Test

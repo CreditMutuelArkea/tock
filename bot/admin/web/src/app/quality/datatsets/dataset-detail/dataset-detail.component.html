@@ -376,6 +376,39 @@
     >
       ⚑ {{ 'quality.dataset-detail.judge_to_review_button' | transloco }}
     </button>
+    <button
+      nbButton
+      size="tiny"
+      [status]="judgeFilters.ungrounded ? 'danger' : 'basic'"
+      [ghost]="!judgeFilters.ungrounded"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.judge_ungrounded_filter_tooltip' | transloco"
+      (click)="judgeFilters.ungrounded = !judgeFilters.ungrounded"
+    >
+      {{ 'quality.dataset-detail.judge_ungrounded_button' | transloco }}
+    </button>
+    <button
+      nbButton
+      size="tiny"
+      [status]="judgeFilters.incomplete ? 'warning' : 'basic'"
+      [ghost]="!judgeFilters.incomplete"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.judge_incomplete_filter_tooltip' | transloco"
+      (click)="judgeFilters.incomplete = !judgeFilters.incomplete"
+    >
+      {{ 'quality.dataset-detail.judge_incomplete_button' | transloco }}
+    </button>
+    <button
+      nbButton
+      size="tiny"
+      [status]="judgeFilters.noGroundTruth ? 'info' : 'basic'"
+      [ghost]="!judgeFilters.noGroundTruth"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.judge_no_ground_truth_filter_tooltip' | transloco"
+      (click)="judgeFilters.noGroundTruth = !judgeFilters.noGroundTruth"
+    >
+      {{ 'quality.dataset-detail.judge_no_ground_truth_button' | transloco }}
+    </button>
     } @if (comparisonRun && showComparison) {
     <span class="text-muted font-size-small text-nowrap">{{ 'quality.dataset-detail.show_only_diffs_label' | transloco }}</span>
     <button

@@ -95,6 +95,8 @@ data class DatasetQuestionJudgement(
     val state: DatasetQuestionJudgementState = DatasetQuestionJudgementState.PENDING,
     val skipReason: JudgementSkipReason? = null,
     val verdict: JudgeVerdict? = null,
+    /** The dataset question had no ground truth when it was judged: the verdict can only be NOT_EVALUABLE. */
+    val groundTruthMissing: Boolean = false,
     val groundTruthReviewNeeded: Boolean = false,
     val unsupportedExtraFacts: Boolean = false,
     val statusInconsistent: Boolean = false,
