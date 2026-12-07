@@ -453,13 +453,15 @@
     <button
       nbButton
       size="tiny"
-      [status]="compactView ? 'primary' : 'basic'"
-      [ghost]="!compactView"
+      ghost
       shape="round"
-      [nbTooltip]="'quality.dataset-detail.compact_view_tooltip' | transloco"
-      (click)="toggleCompactView()"
+      (click)="toggleAllFolded()"
     >
-      <i class="bi bi-arrows-collapse mr-1"></i> {{ 'quality.dataset-detail.compact_view_button' | transloco }}
+      @if (allFolded) {
+      <i class="bi bi-arrows-expand mr-1"></i> {{ 'quality.dataset-detail.unfold_all_button' | transloco }}
+      } @else {
+      <i class="bi bi-arrows-collapse mr-1"></i> {{ 'quality.dataset-detail.fold_all_button' | transloco }}
+      }
     </button>
   </div>
 </tock-sticky-menu>
@@ -479,7 +481,7 @@
     [comparisonJudgement]="comparisonQuestionJudgement(question.id)"
     [currentJudgePromptVersion]="currentJudgement?.judgement.promptVersion"
     [comparisonJudgePromptVersion]="comparisonJudgement?.judgement.promptVersion"
-    [compact]="compactView"
+    [foldAll]="allFolded"
   ></tock-dataset-detail-entry>
   } }
 </div>

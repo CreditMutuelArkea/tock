@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, inject, Input, OnChanges, SimpleChanges } from '@angular/core';
 import {
   DatasetQuestion,
   DatasetQuestionJudgement,
@@ -25,10 +25,8 @@ export class DatasetDetailEntryComponent implements OnChanges {
   readonly DatasetRunActionDisplayState = DatasetRunActionDisplayState;
 
   loading: boolean = true;
-  folded: boolean = false;
-  isCollapsed: boolean = true;
-  showToggleButton: boolean = false;
-  maxContentHeight = 300;
+  /** Cards start folded: the header carries what is needed to pick the ones to open. */
+  folded: boolean = true;
   truncateTitle: boolean = true;
   formatting: boolean = true;
 
@@ -40,9 +38,9 @@ export class DatasetDetailEntryComponent implements OnChanges {
   @Input() currentJudgePromptVersion: number | null = null;
   @Input() comparisonJudgePromptVersion: number | null = null;
 
-  /** Compact view of the detail page: folds the card. */
-  @Input() set compact(compact: boolean) {
-    this.folded = compact;
+  /** "Fold all / unfold all" of the detail page; overrides the state set on this card. */
+  @Input() set foldAll(foldAll: boolean) {
+    this.folded = foldAll;
   }
 
   readonly verdictStatus = JUDGE_VERDICT_STATUS;
@@ -83,8 +81,6 @@ export class DatasetDetailEntryComponent implements OnChanges {
    */
   questionDiverges: boolean | null = null;
 
-  @ViewChild('hideableContainer') hideableContainer!: ElementRef;
-
   private readonly sanitizer = inject(DomSanitizer);
   private readonly transloco = inject(TranslocoService);
 
@@ -124,15 +120,8 @@ export class DatasetDetailEntryComponent implements OnChanges {
     this.formatting = !this.formatting;
   }
 
-  // ── Content height toggle ─────────────────────────────────────────────────
-
-  toggleCollapse(): void {
-    this.isCollapsed = !this.isCollapsed;
-  }
-
-  checkContentHeight(): void {
-    if (!this.hideableContainer?.nativeElement) return;
-    this.showToggleButton = this.hideableContainer.nativeElement.scrollHeight > this.maxContentHeight;
+  toggleFolded(): void {
+    this.folded = !this.folded;
   }
 
   // ── Source diff helpers (template-facing, read-only) ──────────────────────
@@ -208,8 +197,6 @@ export class DatasetDetailEntryComponent implements OnChanges {
       console.error('Failed to render answers', err);
     } finally {
       this.loading = false;
-      // Defer height check to the next tick so the DOM reflects the new content
-      setTimeout(() => this.checkContentHeight());
     }
   }
 

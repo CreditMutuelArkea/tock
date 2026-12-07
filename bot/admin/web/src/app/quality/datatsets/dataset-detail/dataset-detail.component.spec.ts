@@ -122,9 +122,10 @@ describe('DatasetDetailComponent comparison selection', () => {
       expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q2']);
     });
 
-    it('folds every card in compact view', () => {
-      component.toggleCompactView();
-      expect(component.compactView).toBeTrue();
+    it('starts with every card folded and toggles them all', () => {
+      expect(component.allFolded).toBeTrue();
+      component.toggleAllFolded();
+      expect(component.allFolded).toBeFalse();
     });
   });
 });

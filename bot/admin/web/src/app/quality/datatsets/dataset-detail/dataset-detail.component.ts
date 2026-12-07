@@ -91,8 +91,8 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     toReview: false
   };
 
-  /** Folds every question card. */
-  compactView: boolean = false;
+  /** Fold state applied to every question card by the "fold all / unfold all" button; cards start folded. */
+  allFolded: boolean = true;
 
   currentJudgement: DatasetRunJudgement | null = null;
   comparisonJudgement: DatasetRunJudgement | null = null;
@@ -134,8 +134,8 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     return Object.values(this.judgeFilters).some(Boolean);
   }
 
-  toggleCompactView(): void {
-    this.compactView = !this.compactView;
+  toggleAllFolded(): void {
+    this.allFolded = !this.allFolded;
   }
 
   @ViewChildren('runsScrollA, runsScrollB') runsScrollContainers: QueryList<ElementRef<HTMLDivElement>>;

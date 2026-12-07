@@ -1,5 +1,4 @@
 :host {
-  --hideable-container-inner-shadow: inset 0px -7px 9px -10px rgba(0, 0, 0, 0.3);
   --pre-code-bg-color: var(--background-basic-color-3);
 
   --tag-bg-default: var(--background-basic-color-3);
@@ -15,7 +14,6 @@
 }
 .nb-theme-dark {
   :host {
-    --hideable-container-inner-shadow: inset 0px -7px 9px -10px rgba(0, 0, 0, 0.9);
     --pre-code-bg-color: rgb(from var(--background-basic-color-3) r g b / 0.7);
 
     --tag-bg-default: var(--background-basic-color-2);
@@ -33,18 +31,6 @@
 
 :host ::ng-deep .chat-ui-message-content-styling pre code {
   background-color: var(--pre-code-bg-color);
-}
-
-.hideable-container {
-  overflow: hidden;
-  transition: max-height 1.5s ease;
-  max-height: 10000px;
-
-  &.collapsed {
-    transition: max-height 1s ease;
-    max-height: 300px;
-    box-shadow: var(--hideable-container-inner-shadow);
-  }
 }
 
 .comparison {

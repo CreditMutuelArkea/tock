@@ -205,8 +205,8 @@
     "judge_to_review_filter_tooltip": "Vérité terrain à revoir, faits non appuyés par les documents ou statut incohérent dans le run A",
     "verdict_button": "Verdict",
     "verdict_filter_tooltip": "Afficher les questions dont le verdict du juge diffère entre les runs A et B",
-    "compact_view_button": "Vue compacte",
-    "compact_view_tooltip": "Replier ou déplier toutes les questions"
+    "unfold_all_button": "Tout déplier",
+    "fold_all_button": "Tout replier"
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Vérité terrain",
@@ -225,8 +225,6 @@
     "question_not_in_dataset": "Cette question ne faisait pas partie du jeu de données lors de cette exécution.",
     "action_failed_message": "Cette action a échoué pendant l'exécution et n'a produit aucune sortie.",
     "dialogue_purged_message": "La conversation associée à ce résultat a été purgée et n'est plus disponible.",
-    "show_more_button": "Afficher plus",
-    "show_less_button": "Afficher moins",
     "title_label": "TITRE :",
     "url_label": "URL :",
     "content_label": "CONTENU :",
@@ -242,7 +240,9 @@
     "rag_label": "RAG",
     "dash_label": "-",
     "verdict_a_tooltip": "Verdict du juge pour le run A",
-    "verdict_b_tooltip": "Verdict du juge pour le run B"
+    "verdict_b_tooltip": "Verdict du juge pour le run B",
+    "unfold_tooltip": "Déplier",
+    "fold_tooltip": "Replier"
   },
   "dataset-judge": {
     "judge_label": "Juge",

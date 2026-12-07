@@ -205,8 +205,8 @@
     "judge_to_review_filter_tooltip": "Ground truth to review, facts not supported by the documents or inconsistent status in run A",
     "verdict_button": "Verdict",
     "verdict_filter_tooltip": "Show questions whose judge verdict differs between runs A and B",
-    "compact_view_button": "Compact view",
-    "compact_view_tooltip": "Fold or unfold all the questions"
+    "unfold_all_button": "Unfold all",
+    "fold_all_button": "Fold all"
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Ground truth",
@@ -225,8 +225,6 @@
     "question_not_in_dataset": "It appears that this question was not part of the dataset during this run.",
     "action_failed_message": "This action failed during run and produced no output.",
     "dialogue_purged_message": "The dialogue associated with this result has been purged and is no longer available.",
-    "show_more_button": "Show more",
-    "show_less_button": "Show less",
     "title_label": "TITLE:",
     "url_label": "URL:",
     "content_label": "CONTENT:",
@@ -242,7 +240,9 @@
     "rag_label": "RAG",
     "dash_label": "-",
     "verdict_a_tooltip": "Judge verdict for run A",
-    "verdict_b_tooltip": "Judge verdict for run B"
+    "verdict_b_tooltip": "Judge verdict for run B",
+    "unfold_tooltip": "Unfold",
+    "fold_tooltip": "Fold"
   },
   "dataset-judge": {
     "judge_label": "Judge",
