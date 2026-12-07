@@ -19,6 +19,7 @@ package ai.tock.bot.mongo
 import ai.tock.bot.admin.bot.BotApplicationConfigurationDAO
 import ai.tock.bot.admin.bot.businessrules.BotBusinessRulesConfigurationDAO
 import ai.tock.bot.admin.bot.compressor.BotDocumentCompressorConfigurationDAO
+import ai.tock.bot.admin.bot.judge.BotJudgeConfigurationDAO
 import ai.tock.bot.admin.bot.observability.BotObservabilityConfigurationDAO
 import ai.tock.bot.admin.bot.rag.BotRAGConfigurationDAO
 import ai.tock.bot.admin.bot.sentencegeneration.BotSentenceGenerationConfigurationDAO
@@ -77,6 +78,7 @@ val botMongoModule =
         bind<BotDocumentCompressorConfigurationDAO>() with provider { BotDocumentCompressorConfigurationMongoDAO }
         bind<BotVectorStoreConfigurationDAO>() with provider { BotVectorStoreConfigurationMongoDAO }
         bind<BotSentenceGenerationConfigurationDAO>() with provider { BotSentenceGenerationConfigurationMongoDAO }
+        bind<BotJudgeConfigurationDAO>() with provider { BotJudgeConfigurationMongoDAO }
         bind<KnowledgeBaseDAO>() with provider { KnowledgeBaseMongoDAO }
         bind<DatasetDAO>() with provider { DatasetMongoDAO }
         bind<DatasetRunDAO>() with provider { DatasetMongoDAO }
