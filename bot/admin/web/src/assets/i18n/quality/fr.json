@@ -62,25 +62,13 @@
     "note_placeholder": "Ex. Compressor OFF (200 caractères max.)",
     "save_note_error": "Impossible d'enregistrer la note. Votre texte est conservé ; réessayez.",
     "start_column": "Début",
-    "end_column": "Fin",
     "duration_column": "Durée",
     "questions_column": "Questions",
-    "completed_column": "Terminées",
-    "intent_column": "Intention",
-    "failed_column": "Échouées",
-    "found_in_context_column": "Trouvé dans le contexte",
-    "not_found_in_context_column": "Non trouvé dans le contexte",
     "run_state_column": "État de l'exécution",
     "run_started_at_tooltip": "Exécution démarrée à",
     "run_ended_at_tooltip": "Exécution terminée à",
     "run_duration_tooltip": "Durée de l'exécution",
     "average_rag_duration_tooltip": "Durée moyenne RAG par réponse",
-    "questions_in_dataset_tooltip": "Nombre de questions dans le jeu de données au moment de l'exécution",
-    "successful_questions_tooltip": "Nombre de questions réussies",
-    "intent_detection_questions_tooltip": "Nombre de questions traitées par détection d'intention",
-    "failed_questions_tooltip": "Nombre de questions échouées (Échecs d'exécution | Erreurs techniques)",
-    "found_in_context_questions_tooltip": "Nombre de questions traitées par la chaîne RAG avec documentation pertinente retrouvée",
-    "not_found_in_context_questions_tooltip": "Nombre de questions traitées par la chaîne RAG sans documentation pertinente retrouvée. Pourcentage calculé sur le total des questions du dataset, y compris celles en échec.",
     "current_run_status_tooltip": "État actuel de l'exécution",
     "compare_with_latest_run_tooltip": "Comparer avec la dernière exécution terminée",
     "create_evaluation_sample_tooltip": "Créer un échantillon d'évaluation basé sur les résultats de cette exécution",
@@ -91,7 +79,38 @@
     "delete_dataset_dialog_title": "Supprimer un jeu de données",
     "delete_dataset_dialog_message": "Êtes-vous sûr de vouloir supprimer le jeu de données « {datasetName} » et tout son historique d'exécution ?",
     "delete_dataset_run_dialog_title": "Supprimer une exécution de jeu de données",
-    "delete_dataset_run_dialog_message": "Êtes-vous sûr de vouloir supprimer cette exécution du jeu de données « {datasetName} » ?"
+    "delete_dataset_run_dialog_message": "Êtes-vous sûr de vouloir supprimer cette exécution du jeu de données « {datasetName} » ?",
+    "questions_in_run_tooltip": "Nombre de questions du run (le jeu de données peut avoir évolué depuis)",
+    "failures_column": "Échecs",
+    "failures_tooltip": "Échecs d'exécution et erreurs techniques du RAG",
+    "failures_detail_tooltip": "{{failed}} échec(s) d'exécution · {{technical}} erreur(s) technique(s)",
+    "found_not_found_column": "Trouvé / non trouvé",
+    "found_not_found_tooltip": "Réponses RAG trouvées dans le contexte / non trouvées. Pourcentage de non trouvé calculé sur le total des questions, échecs compris.",
+    "found_not_found_detail_tooltip": "Trouvé dans le contexte / non trouvé dans le contexte",
+    "judge_column": "Évaluation du juge",
+    "judge_column_tooltip": "Évaluation des réponses RAG par le juge LLM (expérimental)",
+    "judge_available_after_run": "Disponible à la fin du run",
+    "judge_running": "Évaluation en cours · {{count}} / {{total}}",
+    "judge_cancel_tooltip": "Annuler l'évaluation",
+    "judge_open_detail_tooltip": "Voir le détail de l'évaluation",
+    "judge_flags_tooltip": "À vérifier : {{groundTruth}} vérité(s) terrain à revoir · {{unsupported}} réponse(s) avec des faits non appuyés · {{status}} statut(s) incohérent(s)",
+    "judge_not_judged": "{{count}} non évaluée(s)",
+    "judge_not_judged_tooltip": "Questions écartées (erreur, réponse non RAG, dialogue purgé) ou en échec d'évaluation",
+    "judge_prompt_version": "prompt v{{version}}",
+    "judge_outdated_prompt_tooltip": "Évaluation faite avec une ancienne version du prompt du juge (version courante : v{{current}})",
+    "judge_rerun_tooltip": "Évaluer à nouveau ce run",
+    "judge_failed": "Évaluation en échec",
+    "judge_run_tooltip": "Évaluer les réponses de ce run avec le juge LLM",
+    "judge_not_configured_tooltip": "Le juge n'est pas configuré : enregistrez ses paramètres dans IA générative > Juge des jeux de données",
+    "judge_run_button": "Évaluer le run",
+    "judge_rerun_button": "Relancer l'évaluation",
+    "judge_dialog_title": "Évaluer le run avec le juge LLM",
+    "judge_dialog_message": "{{count}} question(s) seront évaluées avec le modèle {{model}} et le prompt v{{version}}.\nEnviron {{tokens}} tokens en entrée au total.",
+    "judge_dialog_skipped": "{{count}} écartée(s) : {{reason}}",
+    "judge_dialog_confirm": "Lancer l'évaluation",
+    "judge_cancel_dialog_title": "Annuler l'évaluation",
+    "judge_cancel_dialog_message": "Les questions déjà évaluées sont conservées ; les autres ne seront pas évaluées.",
+    "judge_cancel_dialog_confirm": "Annuler l'évaluation"
   },
   "dataset-create": {
     "title_edit": "Modifier le jeu de données",
@@ -208,6 +227,77 @@
     "location_label": "LOCALISATION",
     "rag_label": "RAG",
     "dash_label": "-"
+  },
+  "dataset-judge": {
+    "judge_label": "Juge",
+    "pending": "En attente d'évaluation",
+    "probable_cause": "Cause probable : {{cause}}",
+    "probable_causes_label": "Causes probables :",
+    "prompt_version": "prompt v{{version}}",
+    "raw_output": "Sortie brute",
+    "verdicts": {
+      "FAITHFUL": "Fidèle",
+      "PARTIALLY_FAITHFUL": "Partiellement fidèle",
+      "NOT_FAITHFUL": "Non fidèle",
+      "NOT_EVALUABLE": "Non évaluable"
+    },
+    "causes": {
+      "CONDENSATION": "condensation",
+      "RETRIEVAL": "retrieval",
+      "GENERATION": "génération"
+    },
+    "skip_reasons": {
+      "EXECUTION_ERROR": "erreur d'exécution",
+      "TECHNICAL_ERROR": "erreur technique du RAG",
+      "NOT_RAG": "réponse non RAG",
+      "DIALOG_PURGED": "dialogue purgé"
+    },
+    "question_states": {
+      "PENDING": "En attente",
+      "COMPLETED": "Évaluée",
+      "SKIPPED": "Écartée",
+      "FAILED": "Échec"
+    },
+    "flags": {
+      "ground_truth_review": "Vérité terrain à revoir",
+      "unsupported_facts": "La réponse contient des faits non appuyés par les documents",
+      "polarity": "L'ouverture de la réponse (oui/non) contredit son contenu"
+    },
+    "ground_truth_facts": "Faits de la vérité terrain",
+    "fact_status": {
+      "stated": "présent",
+      "omitted": "omis",
+      "contradicted": "contredit"
+    },
+    "importance": {
+      "essential": "essentiel",
+      "secondary": "secondaire"
+    },
+    "in_context": "dans le contexte",
+    "not_in_context": "absent du contexte",
+    "no_fact": "Aucun fait (vérité terrain absente ou non évaluable)",
+    "unsupported_extra_facts": "Faits supplémentaires non appuyés par les documents",
+    "condensation": "Condensation de la question",
+    "condensation_fallback": "La condensation a échoué : la question brute a été utilisée pour la recherche.",
+    "condensation_results": {
+      "ok": "Correcte",
+      "issue": "Problème"
+    },
+    "condensation_issues": {
+      "answered_instead": "répond au lieu de reformuler",
+      "intent_changed": "intention modifiée",
+      "writing_task": "transformée en tâche de rédaction",
+      "wrong_language": "mauvaise langue",
+      "poor_keywords": "mots-clés peu pertinents"
+    },
+    "condensing_raw_output": "Sortie brute de la condensation",
+    "status_check": "Contrôle du statut RAG",
+    "status_results": {
+      "consistent": "Cohérent",
+      "inconsistent": "Incohérent",
+      "not_evaluable": "Non évaluable"
+    },
+    "justification": "Justification"
   },
   "settings-diff": {
     "title": "Comparaison des paramètres",

@@ -56,6 +56,133 @@ export interface DatasetRun {
   startedBy: string;
   stats: DatasetRunStats;
   note?: string | null;
+  latestJudgement?: DatasetRunJudgementSummary | null;
+}
+
+// ── LLM judge ──────────────────────────────────────────────────────────────
+
+export enum DatasetRunJudgementState {
+  QUEUED = 'QUEUED',
+  RUNNING = 'RUNNING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+  CANCELLED = 'CANCELLED'
+}
+
+export enum DatasetQuestionJudgementState {
+  PENDING = 'PENDING',
+  COMPLETED = 'COMPLETED',
+  SKIPPED = 'SKIPPED',
+  FAILED = 'FAILED'
+}
+
+export enum JudgeVerdict {
+  FAITHFUL = 'FAITHFUL',
+  PARTIALLY_FAITHFUL = 'PARTIALLY_FAITHFUL',
+  NOT_FAITHFUL = 'NOT_FAITHFUL',
+  NOT_EVALUABLE = 'NOT_EVALUABLE'
+}
+
+export enum JudgementSkipReason {
+  EXECUTION_ERROR = 'EXECUTION_ERROR',
+  TECHNICAL_ERROR = 'TECHNICAL_ERROR',
+  NOT_RAG = 'NOT_RAG',
+  DIALOG_PURGED = 'DIALOG_PURGED'
+}
+
+export enum JudgementProbableCause {
+  CONDENSATION = 'CONDENSATION',
+  RETRIEVAL = 'RETRIEVAL',
+  GENERATION = 'GENERATION'
+}
+
+export interface DatasetRunJudgementStats {
+  totalQuestions: number;
+  judgedQuestions: number;
+  pendingQuestions: number;
+  skippedQuestions: number;
+  failedQuestions: number;
+  verdictCounts: Record<JudgeVerdict, number>;
+  skipReasonCounts: Record<JudgementSkipReason, number>;
+  groundTruthReviewNeeded: number;
+  unsupportedExtraFacts: number;
+  statusInconsistent: number;
+  condensationIssues: number;
+  condensationFallbacks: number;
+  polarityIssues: number;
+  probableCauseCounts: Record<JudgementProbableCause, number>;
+}
+
+export interface DatasetRunJudgementSummary {
+  id: string;
+  runId: string;
+  state: DatasetRunJudgementState;
+  promptVersion: number;
+  llmModel: string;
+  startedBy: string;
+  createdAt: string; // ISO 8601
+  startTime?: string | null;
+  endTime?: string | null;
+  error?: string | null;
+  stats: DatasetRunJudgementStats;
+}
+
+export interface DatasetRunJudgementEstimate {
+  judgeableQuestions: number;
+  skipReasonCounts: Record<JudgementSkipReason, number>;
+  estimatedInputTokens: number;
+  promptVersion: number;
+  llmModel: string;
+}
+
+/** Mirror of the judge output (strict JSON schema of the orchestrator). */
+export interface JudgeOutput {
+  subQuestions: { subQuestion: string; addressedByGroundTruth: boolean; addressedByAnswer: boolean }[];
+  condensationCheck: {
+    result: 'ok' | 'issue';
+    issues: ('answered_instead' | 'intent_changed' | 'writing_task' | 'wrong_language' | 'poor_keywords')[];
+    explanation: string;
+  };
+  conclusions: { groundTruth: string; answer: string; polarityIssue: boolean };
+  groundTruthFacts: JudgeGroundTruthFact[];
+  extraFactsInAnswer: { fact: string; contradictsGroundTruth: boolean; inContext: boolean }[];
+  statusCheck: { result: 'consistent' | 'inconsistent' | 'not_evaluable'; explanation: string };
+  justification: string;
+  verdict: JudgeVerdict;
+  groundTruthReviewNeeded: boolean;
+  unsupportedExtraFacts: boolean;
+}
+
+export interface JudgeGroundTruthFact {
+  fact: string;
+  importance: 'essential' | 'secondary';
+  status: 'stated' | 'omitted' | 'contradicted';
+  inContext: boolean;
+}
+
+export interface DatasetQuestionJudgement {
+  questionId: string;
+  state: DatasetQuestionJudgementState;
+  skipReason?: JudgementSkipReason | null;
+  verdict?: JudgeVerdict | null;
+  groundTruthReviewNeeded: boolean;
+  unsupportedExtraFacts: boolean;
+  statusInconsistent: boolean;
+  condensationIssue: boolean;
+  condensationFallback: boolean;
+  polarityIssue: boolean;
+  probableCause?: JudgementProbableCause | null;
+  output?: JudgeOutput | null;
+  rawOutput?: string | null;
+  condensingRawOutput?: string | null;
+  error?: string | null;
+  endedAt?: string | null;
+}
+
+export interface DatasetRunJudgement {
+  judgement: DatasetRunJudgementSummary;
+  promptSnapshot: string;
+  questions: DatasetQuestionJudgement[];
 }
 
 export interface DatasetQuestion {
@@ -74,6 +201,8 @@ export interface Dataset {
   createdBy: string;
   updatedAt: string | null; // ISO 8601
   updatedBy: string | null;
+  /** Current version of the judge prompt of the bot; absent when the judge is not configured. */
+  judgePromptVersion?: number | null;
 }
 
 // Front-only — derived from DatasetRunAction.state + action nullability.

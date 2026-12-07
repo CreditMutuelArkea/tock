@@ -50,6 +50,7 @@ import { DatasetDetailSettingsDiffComponent } from './datatsets/dataset-detail/s
 import { DatasetDetailEntryComponent } from './datatsets/dataset-detail/dataset-detail-entry/dataset-detail-entry.component';
 import { DatasetsBoardEntryComponent } from './datatsets/datasets-board/dataset-board-entry/datasets-board-entry.component';
 import { SampleCreateFromRunComponent } from './datatsets/sample-create-from-run/sample-create-from-run.component';
+import { JudgeVerdictBarComponent } from './datatsets/judge-verdict-bar/judge-verdict-bar.component';
 import { TranslocoModule, provideTranslocoScope } from '@jsverse/transloco';
 
 @NgModule({
@@ -64,7 +65,8 @@ import { TranslocoModule, provideTranslocoScope } from '@jsverse/transloco';
     DatasetCreateComponent,
     DatasetDetailComponent,
     DatasetDetailSettingsDiffComponent,
-    DatasetDetailEntryComponent
+    DatasetDetailEntryComponent,
+    JudgeVerdictBarComponent
   ],
   imports: [
     ReactiveFormsModule,

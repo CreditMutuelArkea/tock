@@ -62,25 +62,13 @@
     "note_placeholder": "E.g. Compressor OFF (max. 200 characters)",
     "save_note_error": "Could not save the note. Your text has been kept; please try again.",
     "start_column": "Start",
-    "end_column": "End",
     "duration_column": "Duration",
     "questions_column": "Questions",
-    "completed_column": "Completed",
-    "intent_column": "Intent",
-    "failed_column": "Failed",
-    "found_in_context_column": "Found in context",
-    "not_found_in_context_column": "Not found in context",
     "run_state_column": "Run State",
     "run_started_at_tooltip": "Run started at",
     "run_ended_at_tooltip": "Run ended at",
     "run_duration_tooltip": "Run duration",
     "average_rag_duration_tooltip": "Average RAG Duration per response",
-    "questions_in_dataset_tooltip": "Number of questions in the dataset at the time the run is executed",
-    "successful_questions_tooltip": "Number of successful questions",
-    "intent_detection_questions_tooltip": "Number of questions processed by intent detection",
-    "failed_questions_tooltip": "Number of failed questions (Execution failures | Technical errors)",
-    "found_in_context_questions_tooltip": "Number of questions processed by RAG chain with relevant documentation retrieved",
-    "not_found_in_context_questions_tooltip": "Number of questions processed by RAG with no relevant documentation retrieved. Percentage of all questions in the dataset, including failed questions.",
     "current_run_status_tooltip": "Current run status",
     "compare_with_latest_run_tooltip": "Compare with latest completed run",
     "create_evaluation_sample_tooltip": "Create an evaluation sample based on the results of this run",
@@ -91,7 +79,38 @@
     "delete_dataset_dialog_title": "Delete a dataset",
     "delete_dataset_dialog_message": "Are you sure you want to delete the \"{datasetName}\" dataset and all its execution history?",
     "delete_dataset_run_dialog_title": "Delete a dataset run",
-    "delete_dataset_run_dialog_message": "Are you sure you want to delete this run from \"{datasetName}\" dataset?"
+    "delete_dataset_run_dialog_message": "Are you sure you want to delete this run from \"{datasetName}\" dataset?",
+    "questions_in_run_tooltip": "Number of questions of the run (the dataset may have changed since)",
+    "failures_column": "Failures",
+    "failures_tooltip": "Execution failures and RAG technical errors",
+    "failures_detail_tooltip": "{{failed}} execution failure(s) · {{technical}} technical error(s)",
+    "found_not_found_column": "Found / not found",
+    "found_not_found_tooltip": "RAG answers found in context / not found. Not found percentage computed on all the questions, failures included.",
+    "found_not_found_detail_tooltip": "Found in context / not found in context",
+    "judge_column": "Judge evaluation",
+    "judge_column_tooltip": "Evaluation of the RAG answers by the LLM judge (experimental)",
+    "judge_available_after_run": "Available when the run ends",
+    "judge_running": "Evaluation running · {{count}} / {{total}}",
+    "judge_cancel_tooltip": "Cancel the evaluation",
+    "judge_open_detail_tooltip": "See the evaluation detail",
+    "judge_flags_tooltip": "To check: {{groundTruth}} ground truth(s) to review · {{unsupported}} answer(s) with unsupported facts · {{status}} inconsistent status(es)",
+    "judge_not_judged": "{{count}} not judged",
+    "judge_not_judged_tooltip": "Questions skipped (error, non-RAG answer, purged dialog) or whose judgement failed",
+    "judge_prompt_version": "prompt v{{version}}",
+    "judge_outdated_prompt_tooltip": "Evaluated with a previous version of the judge prompt (current version: v{{current}})",
+    "judge_rerun_tooltip": "Judge this run again",
+    "judge_failed": "Evaluation failed",
+    "judge_run_tooltip": "Judge the answers of this run with the LLM judge",
+    "judge_not_configured_tooltip": "The judge is not configured: save its settings in Gen AI > Dataset judge settings",
+    "judge_run_button": "Judge the run",
+    "judge_rerun_button": "Judge again",
+    "judge_dialog_title": "Judge the run with the LLM judge",
+    "judge_dialog_message": "{{count}} question(s) will be judged with the {{model}} model and the prompt v{{version}}.\nAbout {{tokens}} input tokens in total.",
+    "judge_dialog_skipped": "{{count}} skipped: {{reason}}",
+    "judge_dialog_confirm": "Start the evaluation",
+    "judge_cancel_dialog_title": "Cancel the evaluation",
+    "judge_cancel_dialog_message": "Questions already judged are kept; the others will not be judged.",
+    "judge_cancel_dialog_confirm": "Cancel the evaluation"
   },
   "dataset-create": {
     "title_edit": "Edit dataset",
@@ -208,6 +227,77 @@
     "location_label": "LOCATION",
     "rag_label": "RAG",
     "dash_label": "-"
+  },
+  "dataset-judge": {
+    "judge_label": "Judge",
+    "pending": "Waiting for evaluation",
+    "probable_cause": "Probable cause: {{cause}}",
+    "probable_causes_label": "Probable causes:",
+    "prompt_version": "prompt v{{version}}",
+    "raw_output": "Raw output",
+    "verdicts": {
+      "FAITHFUL": "Faithful",
+      "PARTIALLY_FAITHFUL": "Partially faithful",
+      "NOT_FAITHFUL": "Not faithful",
+      "NOT_EVALUABLE": "Not evaluable"
+    },
+    "causes": {
+      "CONDENSATION": "condensation",
+      "RETRIEVAL": "retrieval",
+      "GENERATION": "generation"
+    },
+    "skip_reasons": {
+      "EXECUTION_ERROR": "execution error",
+      "TECHNICAL_ERROR": "RAG technical error",
+      "NOT_RAG": "non-RAG answer",
+      "DIALOG_PURGED": "purged dialog"
+    },
+    "question_states": {
+      "PENDING": "Pending",
+      "COMPLETED": "Judged",
+      "SKIPPED": "Skipped",
+      "FAILED": "Failed"
+    },
+    "flags": {
+      "ground_truth_review": "Ground truth to review",
+      "unsupported_facts": "The answer contains facts not supported by the documents",
+      "polarity": "The opening of the answer (yes/no) contradicts its body"
+    },
+    "ground_truth_facts": "Ground truth facts",
+    "fact_status": {
+      "stated": "stated",
+      "omitted": "omitted",
+      "contradicted": "contradicted"
+    },
+    "importance": {
+      "essential": "essential",
+      "secondary": "secondary"
+    },
+    "in_context": "in the context",
+    "not_in_context": "not in the context",
+    "no_fact": "No fact (ground truth missing or not evaluable)",
+    "unsupported_extra_facts": "Extra facts not supported by the documents",
+    "condensation": "Question condensation",
+    "condensation_fallback": "The condensation failed: the raw question was used for the search.",
+    "condensation_results": {
+      "ok": "Correct",
+      "issue": "Issue"
+    },
+    "condensation_issues": {
+      "answered_instead": "answers instead of rewriting",
+      "intent_changed": "intent changed",
+      "writing_task": "turned into a writing task",
+      "wrong_language": "wrong language",
+      "poor_keywords": "poor keywords"
+    },
+    "condensing_raw_output": "Raw output of the condensation",
+    "status_check": "RAG status check",
+    "status_results": {
+      "consistent": "Consistent",
+      "inconsistent": "Inconsistent",
+      "not_evaluable": "Not evaluable"
+    },
+    "justification": "Justification"
   },
   "settings-diff": {
     "title": "Settings comparison",
