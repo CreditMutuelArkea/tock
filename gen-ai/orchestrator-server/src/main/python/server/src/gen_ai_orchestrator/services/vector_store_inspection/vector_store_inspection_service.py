@@ -256,7 +256,7 @@ async def get_indexes(
             FROM langchain_pg_collection c
             LEFT JOIN langchain_pg_embedding e ON e.collection_id = c.uuid
             WHERE left(c.name, char_length(:prefix)) = :prefix
-            GROUP BY c.name
+            GROUP BY c.uuid, c.name
             ORDER BY MAX(e.cmetadata->>'index_datetime') DESC NULLS LAST, c.name
         """),
         {'prefix': request.index_name_prefix},
