@@ -18,10 +18,15 @@ package ai.tock.bot.mongo
 
 import ai.tock.bot.admin.dataset.Dataset
 import ai.tock.bot.admin.dataset.DatasetQuestion
+import ai.tock.bot.admin.dataset.DatasetQuestionJudgement
+import ai.tock.bot.admin.dataset.DatasetQuestionJudgementState
 import ai.tock.bot.admin.dataset.DatasetRun
+import ai.tock.bot.admin.dataset.DatasetRunJudgement
+import ai.tock.bot.admin.dataset.DatasetRunJudgementState
 import ai.tock.bot.admin.dataset.DatasetRunQuestionResult
 import ai.tock.bot.admin.dataset.DatasetRunQuestionResultState
 import ai.tock.bot.admin.dataset.DatasetRunState
+import ai.tock.genai.orchestratorclient.responses.JudgeVerdict
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -130,6 +135,99 @@ class DatasetMongoDAOTest : AbstractTest() {
         assertEquals(emptyList(), DatasetMongoDAO.getQuestionResultsByRunId(orphan.runId))
         assertEquals(emptyList(), DatasetMongoDAO.getQuestionResultsByRunId(run._id))
     }
+
+    @Test
+    fun `a judgement is claimed once, judged question by question and completed`() {
+        val run = run(DatasetRunState.COMPLETED)
+        val judgement = judgement(run)
+        DatasetMongoDAO.createJudgement(judgement, listOf(questionJudgement(judgement, "q1"), questionJudgement(judgement, "q2")))
+
+        val claimed = DatasetMongoDAO.claimNextQueuedJudgement()
+        assertEquals(judgement._id, claimed?._id)
+        assertEquals(DatasetRunJudgementState.RUNNING, claimed?.state)
+        assertNull(DatasetMongoDAO.claimNextQueuedJudgement())
+        assertEquals(listOf(claimed), DatasetMongoDAO.getActiveJudgementsByRunId(run._id))
+
+        val first = DatasetMongoDAO.getQuestionJudgements(judgement._id).first { it.questionId == "q1" }
+        val done = first.copy(state = DatasetQuestionJudgementState.COMPLETED, verdict = JudgeVerdict.FAITHFUL)
+        assertEquals(done, DatasetMongoDAO.updatePendingQuestionJudgement(done))
+        // A judged question can no longer be replaced.
+        assertNull(DatasetMongoDAO.updatePendingQuestionJudgement(done.copy(verdict = JudgeVerdict.NOT_FAITHFUL)))
+
+        DatasetMongoDAO.failPendingQuestionJudgements(judgement._id, Instant.now(), "boom")
+        val states = DatasetMongoDAO.getQuestionJudgements(judgement._id).associate { it.questionId to it.state }
+        assertEquals(mapOf("q1" to DatasetQuestionJudgementState.COMPLETED, "q2" to DatasetQuestionJudgementState.FAILED), states)
+
+        assertEquals(DatasetRunJudgementState.COMPLETED, DatasetMongoDAO.finishJudgement(judgement._id, DatasetRunJudgementState.COMPLETED, Instant.now())?.state)
+        assertNull(DatasetMongoDAO.finishJudgement(judgement._id, DatasetRunJudgementState.CANCELLED, Instant.now()))
+        assertEquals(emptyList(), DatasetMongoDAO.getActiveJudgementsByRunId(run._id))
+    }
+
+    @Test
+    fun `a queued or orphaned running judgement can be cancelled`() {
+        val run = run(DatasetRunState.COMPLETED)
+        val queued = judgement(run)
+        DatasetMongoDAO.createJudgement(queued, emptyList())
+        assertEquals(DatasetRunJudgementState.CANCELLED, DatasetMongoDAO.finishJudgement(queued._id, DatasetRunJudgementState.CANCELLED, Instant.now())?.state)
+
+        val running = judgement(run).copy(state = DatasetRunJudgementState.RUNNING)
+        DatasetMongoDAO.createJudgement(running, emptyList())
+        assertEquals(DatasetRunJudgementState.CANCELLED, DatasetMongoDAO.finishJudgement(running._id, DatasetRunJudgementState.CANCELLED, Instant.now())?.state)
+    }
+
+    @Test
+    fun `the latest judgement of a run is the most recent one`() {
+        val run = run(DatasetRunState.COMPLETED)
+        val older = judgement(run).copy(createdAt = Instant.now().minusSeconds(60))
+        val newer = judgement(run)
+        DatasetMongoDAO.createJudgement(newer, emptyList())
+        DatasetMongoDAO.createJudgement(older, emptyList())
+
+        assertEquals(newer._id, DatasetMongoDAO.getLatestJudgementByRunId(run._id)?._id)
+    }
+
+    @Test
+    fun `deleting a run or a dataset deletes its judgements`() {
+        val run = run(DatasetRunState.COMPLETED)
+        val judgement = judgement(run)
+        DatasetMongoDAO.createJudgement(judgement, listOf(questionJudgement(judgement, "q1")))
+        DatasetMongoDAO.deleteRun(run._id)
+        assertNull(DatasetMongoDAO.getJudgementById(judgement._id))
+        assertEquals(emptyList(), DatasetMongoDAO.getQuestionJudgements(judgement._id))
+
+        val otherRun = run(DatasetRunState.COMPLETED)
+        val other = judgement(otherRun)
+        DatasetMongoDAO.createJudgement(other, listOf(questionJudgement(other, "q1")))
+        DatasetMongoDAO.delete(otherRun.datasetId)
+        assertNull(DatasetMongoDAO.getJudgementById(other._id))
+        assertEquals(emptyList(), DatasetMongoDAO.getQuestionJudgements(other._id))
+    }
+
+    private fun judgement(run: DatasetRun) =
+        DatasetRunJudgement(
+            namespace = namespace,
+            botId = botId,
+            datasetId = run.datasetId,
+            runId = run._id,
+            state = DatasetRunJudgementState.QUEUED,
+            promptVersion = 1,
+            promptSnapshot = "template",
+            llmModel = "model",
+            startedBy = "test",
+            createdAt = Instant.now(),
+        )
+
+    private fun questionJudgement(
+        judgement: DatasetRunJudgement,
+        questionId: String,
+    ) = DatasetQuestionJudgement(
+        namespace = namespace,
+        botId = botId,
+        datasetId = judgement.datasetId,
+        runId = judgement.runId,
+        judgementId = judgement._id,
+        questionId = questionId,
+    )
 
     private fun run(state: DatasetRunState = DatasetRunState.RUNNING): DatasetRun {
         val dataset =

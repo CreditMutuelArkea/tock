@@ -27,6 +27,7 @@ import ai.tock.bot.admin.bot.vectorstore.BotVectorStoreConfigurationDAO
 import ai.tock.bot.admin.dashboard.BotDashboardDAO
 import ai.tock.bot.admin.dataset.DatasetDAO
 import ai.tock.bot.admin.dataset.DatasetRunDAO
+import ai.tock.bot.admin.dataset.DatasetRunJudgementDAO
 import ai.tock.bot.admin.dialog.DialogReportDAO
 import ai.tock.bot.admin.evaluation.EvaluationDAO
 import ai.tock.bot.admin.evaluation.EvaluationSampleDAO
@@ -82,6 +83,7 @@ val botMongoModule =
         bind<KnowledgeBaseDAO>() with provider { KnowledgeBaseMongoDAO }
         bind<DatasetDAO>() with provider { DatasetMongoDAO }
         bind<DatasetRunDAO>() with provider { DatasetMongoDAO }
+        bind<DatasetRunJudgementDAO>() with provider { DatasetMongoDAO }
         bind<StoryDefinitionConfigurationDAO>() with provider { StoryDefinitionConfigurationMongoDAO }
         bind<I18nDAO>() with provider { I18nMongoDAO }
         bind<UserTimelineDAO>() with provider { UserTimelineMongoDAO }

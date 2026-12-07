@@ -23,6 +23,7 @@ import ai.tock.bot.admin.annotation.BotAnnotationState
 import ai.tock.bot.admin.bot.BotApplicationConfiguration
 import ai.tock.bot.admin.bot.compressor.BotDocumentCompressorConfiguration
 import ai.tock.bot.admin.bot.compressor.BotDocumentCompressorConfigurationDAO
+import ai.tock.bot.admin.bot.judge.BotJudgeConfigurationDAO
 import ai.tock.bot.admin.bot.rag.BotRAGConfiguration
 import ai.tock.bot.admin.bot.rag.BotRAGConfigurationDAO
 import ai.tock.bot.admin.dataset.Dataset
@@ -30,6 +31,7 @@ import ai.tock.bot.admin.dataset.DatasetDAO
 import ai.tock.bot.admin.dataset.DatasetQuestion
 import ai.tock.bot.admin.dataset.DatasetRun
 import ai.tock.bot.admin.dataset.DatasetRunDAO
+import ai.tock.bot.admin.dataset.DatasetRunJudgementDAO
 import ai.tock.bot.admin.dataset.DatasetRunQuestionResult
 import ai.tock.bot.admin.dataset.DatasetRunQuestionResultState
 import ai.tock.bot.admin.dataset.DatasetRunState
@@ -107,6 +109,8 @@ class DatasetServiceTest : AbstractTest() {
         private val dialogReportDAO: DialogReportDAO = mockk(relaxed = false)
         private val evaluationSampleDAO: EvaluationSampleDAO = mockk(relaxed = false)
         private val evaluationDAO: EvaluationDAO = mockk(relaxed = false)
+        private val judgeConfigurationDAO: BotJudgeConfigurationDAO = mockk()
+        private val judgementDAO: DatasetRunJudgementDAO = mockk()
 
         init {
             tockInternalInjector = KodeinInjector()
@@ -114,6 +118,8 @@ class DatasetServiceTest : AbstractTest() {
                 Kodein.Module(allowSilentOverride = true) {
                     bind<DatasetDAO>() with singleton { datasetDAO }
                     bind<DatasetRunDAO>() with singleton { datasetRunDAO }
+                    bind<BotJudgeConfigurationDAO>() with singleton { judgeConfigurationDAO }
+                    bind<DatasetRunJudgementDAO>() with singleton { judgementDAO }
                     bind<BotRAGConfigurationDAO>() with singleton { ragConfigurationDAO }
                     bind<BotDocumentCompressorConfigurationDAO>() with singleton { documentCompressorConfigurationDAO }
                     bind<DialogReportDAO>() with singleton { dialogReportDAO }
@@ -133,6 +139,8 @@ class DatasetServiceTest : AbstractTest() {
     fun prepareAnswerCache() {
         every { datasetRunDAO.updateQuestionResultAnswer(any()) } returns Unit
         every { documentCompressorConfigurationDAO.findByNamespaceAndBotId(NAMESPACE, BOT_ID) } returns null
+        every { judgeConfigurationDAO.findByNamespaceAndBotId(any(), any()) } returns null
+        every { judgementDAO.getLatestJudgementByRunId(any()) } returns null
     }
 
     @AfterEach
