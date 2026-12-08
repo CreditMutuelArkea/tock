@@ -285,7 +285,8 @@
       "EXECUTION_ERROR": "execution error",
       "TECHNICAL_ERROR": "RAG technical error",
       "NOT_RAG": "non-RAG answer",
-      "DIALOG_PURGED": "purged dialog"
+      "DIALOG_PURGED": "purged dialog",
+      "CANCELLED": "evaluation cancelled"
     },
     "question_states": {
       "PENDING": "Pending",

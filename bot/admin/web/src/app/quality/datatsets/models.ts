@@ -87,7 +87,8 @@ export enum JudgementSkipReason {
   EXECUTION_ERROR = 'EXECUTION_ERROR',
   TECHNICAL_ERROR = 'TECHNICAL_ERROR',
   NOT_RAG = 'NOT_RAG',
-  DIALOG_PURGED = 'DIALOG_PURGED'
+  DIALOG_PURGED = 'DIALOG_PURGED',
+  CANCELLED = 'CANCELLED'
 }
 
 export enum JudgementProbableCause {

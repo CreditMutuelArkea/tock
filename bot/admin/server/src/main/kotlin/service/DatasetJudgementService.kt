@@ -133,11 +133,14 @@ object DatasetJudgementService {
         if (judgement.state != DatasetRunJudgementState.QUEUED && judgement.state != DatasetRunJudgementState.RUNNING) {
             throw DatasetError.JudgementStateConflict(judgementId, judgement.state)
         }
-        // An evaluation left RUNNING by an admin restart is not resumed: cancelling it releases the run.
+        val now = Instant.now()
         val cancelled =
-            judgementDAO.finishJudgement(judgement._id, DatasetRunJudgementState.CANCELLED, Instant.now())
+            judgementDAO.finishJudgement(judgement._id, DatasetRunJudgementState.CANCELLED, now)
                 ?: throw DatasetError.JudgementStateConflict(judgementId, getJudgementEntity(run, judgementId).state)
-        return cancelled.toSummaryDTO(judgementDAO.getQuestionJudgements(cancelled._id))
+        // The questions not judged yet no longer wait: a question being judged at this time is dropped
+        // (only PENDING question judgements are updated).
+        judgementDAO.skipPendingQuestionJudgements(cancelled._id, now, JudgementSkipReason.CANCELLED)
+        return cancelled.toSummaryDTO(judgementDAO.getQuestionJudgementSummaries(listOf(cancelled._id)))
     }
 
     /** The most recent evaluation of the run with its question results, or null if the run was never judged. */

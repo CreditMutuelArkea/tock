@@ -49,6 +49,9 @@ enum class JudgementSkipReason {
 
     /** The dialog of the answer no longer exists. */
     DIALOG_PURGED,
+
+    /** The evaluation was cancelled before the question was judged. */
+    CANCELLED,
 }
 
 /** Step of the RAG chain that most likely explains a wrong answer, derived from the judge output. */

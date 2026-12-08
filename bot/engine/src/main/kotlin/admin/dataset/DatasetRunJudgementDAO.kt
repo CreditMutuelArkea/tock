@@ -76,4 +76,11 @@ interface DatasetRunJudgementDAO {
         error: String,
     )
 
+    /** Marks the PENDING question judgements of the evaluation as SKIPPED with the given reason. */
+    fun skipPendingQuestionJudgements(
+        judgementId: Id<DatasetRunJudgement>,
+        endTime: Instant,
+        reason: JudgementSkipReason,
+    )
+
 }

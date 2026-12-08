@@ -28,6 +28,7 @@ import ai.tock.bot.admin.dataset.DatasetRunJudgementState
 import ai.tock.bot.admin.dataset.DatasetRunQuestionResult
 import ai.tock.bot.admin.dataset.DatasetRunQuestionResultState
 import ai.tock.bot.admin.dataset.DatasetRunState
+import ai.tock.bot.admin.dataset.JudgementSkipReason
 import ai.tock.shared.ensureIndex
 import ai.tock.shared.ensureUniqueIndex
 import ai.tock.shared.error
@@ -420,6 +421,24 @@ internal object DatasetMongoDAO : DatasetDAO, DatasetRunDAO, DatasetRunJudgement
                 set(DatasetQuestionJudgement::state.name, DatasetQuestionJudgementState.FAILED),
                 set(DatasetQuestionJudgement::endedAt.name, endTime),
                 set(DatasetQuestionJudgement::error.name, error),
+            ),
+        )
+    }
+
+    override fun skipPendingQuestionJudgements(
+        judgementId: Id<DatasetRunJudgement>,
+        endTime: Instant,
+        reason: JudgementSkipReason,
+    ) {
+        datasetQuestionJudgementCol.updateMany(
+            and(
+                DatasetQuestionJudgement::judgementId eq judgementId,
+                DatasetQuestionJudgement::state eq DatasetQuestionJudgementState.PENDING,
+            ),
+            combine(
+                set(DatasetQuestionJudgement::state.name, DatasetQuestionJudgementState.SKIPPED),
+                set(DatasetQuestionJudgement::skipReason.name, reason),
+                set(DatasetQuestionJudgement::endedAt.name, endTime),
             ),
         )
     }

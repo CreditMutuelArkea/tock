@@ -285,7 +285,8 @@
       "EXECUTION_ERROR": "erreur d'exécution",
       "TECHNICAL_ERROR": "erreur technique du RAG",
       "NOT_RAG": "réponse non RAG",
-      "DIALOG_PURGED": "dialogue purgé"
+      "DIALOG_PURGED": "dialogue purgé",
+      "CANCELLED": "évaluation annulée"
     },
     "question_states": {
       "PENDING": "En attente",

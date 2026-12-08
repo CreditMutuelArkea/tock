@@ -26,6 +26,7 @@ import ai.tock.bot.admin.dataset.DatasetRunJudgementState
 import ai.tock.bot.admin.dataset.DatasetRunQuestionResult
 import ai.tock.bot.admin.dataset.DatasetRunQuestionResultState
 import ai.tock.bot.admin.dataset.DatasetRunState
+import ai.tock.bot.admin.dataset.JudgementSkipReason
 import ai.tock.genai.orchestratorclient.responses.JudgeVerdict
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -205,6 +206,22 @@ class DatasetMongoDAOTest : AbstractTest() {
         assertEquals("q1", summary.questionId)
         assertNull(summary.rawOutput)
         assertNull(summary.condensingRawOutput)
+    }
+
+    @Test
+    fun `the pending questions of a cancelled judgement are skipped`() {
+        val run = run(DatasetRunState.COMPLETED)
+        val judgement = judgement(run)
+        DatasetMongoDAO.createJudgement(judgement, listOf(questionJudgement(judgement, "q1"), questionJudgement(judgement, "q2")))
+        val first = DatasetMongoDAO.getQuestionJudgements(judgement._id).first { it.questionId == "q1" }
+        DatasetMongoDAO.updatePendingQuestionJudgement(first.copy(state = DatasetQuestionJudgementState.COMPLETED))
+
+        DatasetMongoDAO.skipPendingQuestionJudgements(judgement._id, Instant.now(), JudgementSkipReason.CANCELLED)
+
+        val byQuestion = DatasetMongoDAO.getQuestionJudgements(judgement._id).associateBy { it.questionId }
+        assertEquals(DatasetQuestionJudgementState.COMPLETED, byQuestion["q1"]?.state)
+        assertEquals(DatasetQuestionJudgementState.SKIPPED, byQuestion["q2"]?.state)
+        assertEquals(JudgementSkipReason.CANCELLED, byQuestion["q2"]?.skipReason)
     }
 
     @Test
