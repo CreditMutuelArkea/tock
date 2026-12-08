@@ -87,7 +87,7 @@ export class TestDialogComponent implements OnInit, OnDestroy {
     return this._sourceWithContent;
   }
 
-  _streaming: boolean = false;
+  _streaming: boolean = true;
 
   set streaming(value: boolean) {
     this._streaming = value;
@@ -149,7 +149,7 @@ export class TestDialogComponent implements OnInit, OnDestroy {
       this._sourceWithContent = this.shared.session_storage.test.sourceWithContent;
     }
 
-    if (this.shared.session_storage?.test?.streaming) {
+    if (this.shared.session_storage?.test?.streaming !== undefined) {
       this._streaming = this.shared.session_storage.test.streaming;
     }
 
