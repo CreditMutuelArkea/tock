@@ -129,7 +129,7 @@ export class BotDialogComponent implements OnInit, OnDestroy {
     return this._saveSentences;
   }
 
-  _streaming: boolean = false;
+  _streaming: boolean = true;
 
   set streaming(value: boolean) {
     this._streaming = value;
@@ -182,7 +182,7 @@ export class BotDialogComponent implements OnInit, OnDestroy {
       this._saveSentences = this.shared.session_storage.test.saveSentences;
     }
 
-    if (this.shared.session_storage?.test?.streaming) {
+    if (this.shared.session_storage?.test?.streaming !== undefined) {
       this._streaming = this.shared.session_storage.test.streaming;
     }
   }
