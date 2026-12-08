@@ -31,6 +31,8 @@ import ai.tock.bot.admin.dataset.DatasetRunState
 import ai.tock.shared.ensureIndex
 import ai.tock.shared.ensureUniqueIndex
 import ai.tock.shared.error
+import com.mongodb.client.model.Accumulators.first
+import com.mongodb.client.model.Aggregates.replaceRoot
 import com.mongodb.client.model.FindOneAndReplaceOptions
 import com.mongodb.client.model.FindOneAndUpdateOptions
 import com.mongodb.client.model.ReturnDocument
@@ -39,18 +41,26 @@ import com.mongodb.client.model.Updates.combine
 import com.mongodb.client.model.Updates.set
 import mu.KotlinLogging
 import org.litote.kmongo.Id
+import org.litote.kmongo.aggregate
 import org.litote.kmongo.and
 import org.litote.kmongo.ascendingSort
 import org.litote.kmongo.deleteMany
 import org.litote.kmongo.deleteOneById
+import org.litote.kmongo.descending
 import org.litote.kmongo.descendingSort
 import org.litote.kmongo.eq
+import org.litote.kmongo.exclude
 import org.litote.kmongo.find
 import org.litote.kmongo.findOneById
 import org.litote.kmongo.getCollection
+import org.litote.kmongo.group
 import org.litote.kmongo.`in`
+import org.litote.kmongo.match
 import org.litote.kmongo.save
+import org.litote.kmongo.sort
 import java.time.Instant
+
+private const val LATEST_JUDGEMENT_FIELD = "latestJudgement"
 
 internal object DatasetMongoDAO : DatasetDAO, DatasetRunDAO, DatasetRunJudgementDAO {
     private val logger = KotlinLogging.logger {}
@@ -324,6 +334,19 @@ internal object DatasetMongoDAO : DatasetDAO, DatasetRunDAO, DatasetRunJudgement
             .limit(1)
             .firstOrNull()
 
+    override fun getLatestJudgementsByRunIds(runIds: Collection<Id<DatasetRun>>): List<DatasetRunJudgement> =
+        if (runIds.isEmpty()) {
+            emptyList()
+        } else {
+            datasetRunJudgementCol
+                .aggregate<DatasetRunJudgement>(
+                    match(DatasetRunJudgement::runId `in` runIds),
+                    sort(descending(DatasetRunJudgement::createdAt)),
+                    group(DatasetRunJudgement::runId, first(LATEST_JUDGEMENT_FIELD, "\$\$ROOT")),
+                    replaceRoot("\$$LATEST_JUDGEMENT_FIELD"),
+                ).toList()
+        }
+
     override fun getActiveJudgementsByRunId(runId: Id<DatasetRun>): List<DatasetRunJudgement> =
         datasetRunJudgementCol
             .find(
@@ -357,6 +380,21 @@ internal object DatasetMongoDAO : DatasetDAO, DatasetRunDAO, DatasetRunJudgement
 
     override fun getQuestionJudgements(judgementId: Id<DatasetRunJudgement>): List<DatasetQuestionJudgement> =
         datasetQuestionJudgementCol.find(DatasetQuestionJudgement::judgementId eq judgementId).toList()
+
+    override fun getQuestionJudgementSummaries(judgementIds: Collection<Id<DatasetRunJudgement>>): List<DatasetQuestionJudgement> =
+        if (judgementIds.isEmpty()) {
+            emptyList()
+        } else {
+            datasetQuestionJudgementCol
+                .find(DatasetQuestionJudgement::judgementId `in` judgementIds)
+                .projection(
+                    exclude(
+                        DatasetQuestionJudgement::output,
+                        DatasetQuestionJudgement::rawOutput,
+                        DatasetQuestionJudgement::condensingRawOutput,
+                    ),
+                ).toList()
+        }
 
     override fun updatePendingQuestionJudgement(questionJudgement: DatasetQuestionJudgement): DatasetQuestionJudgement? =
         datasetQuestionJudgementCol.findOneAndReplace(

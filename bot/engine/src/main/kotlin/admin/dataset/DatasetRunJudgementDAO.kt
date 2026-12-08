@@ -38,6 +38,9 @@ interface DatasetRunJudgementDAO {
     /** The most recent evaluation of the run, whatever its state. */
     fun getLatestJudgementByRunId(runId: Id<DatasetRun>): DatasetRunJudgement?
 
+    /** The most recent evaluation of each run, whatever its state; runs never judged are absent. */
+    fun getLatestJudgementsByRunIds(runIds: Collection<Id<DatasetRun>>): List<DatasetRunJudgement>
+
     /** The QUEUED or RUNNING evaluations of the run. */
     fun getActiveJudgementsByRunId(runId: Id<DatasetRun>): List<DatasetRunJudgement>
 
@@ -55,6 +58,12 @@ interface DatasetRunJudgementDAO {
     fun getQuestionJudgements(judgementId: Id<DatasetRunJudgement>): List<DatasetQuestionJudgement>
 
     /**
+     * The question judgements of the evaluations without their large fields (output, rawOutput,
+     * condensingRawOutput), enough to compute statistics.
+     */
+    fun getQuestionJudgementSummaries(judgementIds: Collection<Id<DatasetRunJudgement>>): List<DatasetQuestionJudgement>
+
+    /**
      * Replaces a question judgement that is still PENDING.
      * @return the updated question judgement, or null if it was no longer PENDING
      */
@@ -66,4 +75,5 @@ interface DatasetRunJudgementDAO {
         endTime: Instant,
         error: String,
     )
+
 }

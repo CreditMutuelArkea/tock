@@ -187,6 +187,27 @@ class DatasetMongoDAOTest : AbstractTest() {
     }
 
     @Test
+    fun `the latest judgements of several runs are read at once, with question summaries`() {
+        val run = run(DatasetRunState.COMPLETED)
+        val otherRun = run(DatasetRunState.COMPLETED)
+        val older = judgement(run).copy(createdAt = Instant.now().minusSeconds(60))
+        val newer = judgement(run)
+        val other = judgement(otherRun)
+        DatasetMongoDAO.createJudgement(older, emptyList())
+        DatasetMongoDAO.createJudgement(newer, listOf(questionJudgement(newer, "q1").copy(rawOutput = "{raw}", condensingRawOutput = "raw")))
+        DatasetMongoDAO.createJudgement(other, emptyList())
+
+        val latest = DatasetMongoDAO.getLatestJudgementsByRunIds(listOf(run._id, otherRun._id)).associate { it.runId to it._id }
+        assertEquals(mapOf(run._id to newer._id, otherRun._id to other._id), latest)
+        assertEquals(emptyList(), DatasetMongoDAO.getLatestJudgementsByRunIds(emptyList()))
+
+        val summary = DatasetMongoDAO.getQuestionJudgementSummaries(listOf(newer._id)).single()
+        assertEquals("q1", summary.questionId)
+        assertNull(summary.rawOutput)
+        assertNull(summary.condensingRawOutput)
+    }
+
+    @Test
     fun `deleting a run or a dataset deletes its judgements`() {
         val run = run(DatasetRunState.COMPLETED)
         val judgement = judgement(run)

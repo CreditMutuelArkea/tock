@@ -141,6 +141,8 @@ class DatasetServiceTest : AbstractTest() {
         every { documentCompressorConfigurationDAO.findByNamespaceAndBotId(NAMESPACE, BOT_ID) } returns null
         every { judgeConfigurationDAO.findByNamespaceAndBotId(any(), any()) } returns null
         every { judgementDAO.getLatestJudgementByRunId(any()) } returns null
+        every { judgementDAO.getLatestJudgementsByRunIds(any()) } returns emptyList()
+        every { judgementDAO.getQuestionJudgementSummaries(any()) } returns emptyList()
     }
 
     @AfterEach

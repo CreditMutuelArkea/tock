@@ -157,8 +157,14 @@ object DatasetJudgementService {
         )
     }
 
-    internal fun getLatestJudgementSummary(runId: Id<DatasetRun>): DatasetRunJudgementSummaryDTO? =
-        judgementDAO.getLatestJudgementByRunId(runId)?.let { it.toSummaryDTO(judgementDAO.getQuestionJudgements(it._id)) }
+    internal fun getLatestJudgementSummary(runId: Id<DatasetRun>): DatasetRunJudgementSummaryDTO? = getLatestJudgementSummaries(listOf(runId))[runId]
+
+    /** The summary of the most recent evaluation of each run, read with two queries whatever the number of runs. */
+    internal fun getLatestJudgementSummaries(runIds: Collection<Id<DatasetRun>>): Map<Id<DatasetRun>, DatasetRunJudgementSummaryDTO> {
+        val judgements = judgementDAO.getLatestJudgementsByRunIds(runIds)
+        val questionsByJudgementId = judgementDAO.getQuestionJudgementSummaries(judgements.map { it._id }).groupBy { it.judgementId }
+        return judgements.associate { it.runId to it.toSummaryDTO(questionsByJudgementId[it._id].orEmpty()) }
+    }
 
     private fun getJudgeableRun(
         namespace: String,

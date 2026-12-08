@@ -44,6 +44,7 @@ import ai.tock.bot.admin.model.dataset.DatasetRunActionDTO
 import ai.tock.bot.admin.model.dataset.DatasetRunActionState
 import ai.tock.bot.admin.model.dataset.DatasetRunCreateRequest
 import ai.tock.bot.admin.model.dataset.DatasetRunDTO
+import ai.tock.bot.admin.model.dataset.DatasetRunJudgementSummaryDTO
 import ai.tock.bot.admin.model.dataset.DatasetRunNoteDTO
 import ai.tock.bot.admin.model.dataset.DatasetRunNoteRequest
 import ai.tock.bot.admin.model.dataset.DatasetRunStatsDTO
@@ -85,16 +86,23 @@ object DatasetService {
     fun listDatasets(
         namespace: String,
         botId: String,
-    ): List<DatasetDTO> =
-        datasetDAO
-            .getDatasetsByNamespaceAndBotId(namespace, botId)
-            .map { dataset ->
-                val runs = datasetRunDAO.getRunsByDatasetId(dataset._id)
-                dataset.toDTO(
-                    runs = runs,
-                    includeSettingsSnapshot = false,
-                )
-            }
+    ): List<DatasetDTO> {
+        val runsByDataset =
+            datasetDAO
+                .getDatasetsByNamespaceAndBotId(namespace, botId)
+                .associateWith { dataset -> datasetRunDAO.getRunsByDatasetId(dataset._id) }
+        // Read once for all the datasets of the bot.
+        val latestJudgements = DatasetJudgementService.getLatestJudgementSummaries(runsByDataset.values.flatten().map { it._id })
+        val judgePromptVersion = JudgeConfigurationService.getConfiguration(namespace, botId)?.promptVersion
+        return runsByDataset.map { (dataset, runs) ->
+            dataset.toDTO(
+                runs = runs,
+                includeSettingsSnapshot = false,
+                latestJudgements = latestJudgements,
+                judgePromptVersion = judgePromptVersion,
+            )
+        }
+    }
 
     fun getDataset(
         namespace: String,
@@ -668,6 +676,8 @@ object DatasetService {
     private fun Dataset.toDTO(
         runs: List<DatasetRun>,
         includeSettingsSnapshot: Boolean,
+        latestJudgements: Map<Id<DatasetRun>, DatasetRunJudgementSummaryDTO> = DatasetJudgementService.getLatestJudgementSummaries(runs.map { it._id }),
+        judgePromptVersion: Int? = JudgeConfigurationService.getConfiguration(namespace, botId)?.promptVersion,
     ): DatasetDTO =
         DatasetDTO(
             id = _id.toString(),
@@ -679,13 +689,14 @@ object DatasetService {
                     run.toDTO(
                         includeSettingsSnapshot = includeSettingsSnapshot,
                         stats = datasetRunDAO.getQuestionResultsByRunId(run._id).toStats(run),
+                        latestJudgement = latestJudgements[run._id],
                     )
                 },
             createdAt = createdAt,
             createdBy = createdBy,
             updatedAt = updatedAt,
             updatedBy = updatedBy,
-            judgePromptVersion = JudgeConfigurationService.getConfiguration(namespace, botId)?.promptVersion,
+            judgePromptVersion = judgePromptVersion,
         )
 
     private fun DatasetQuestion.toDTO(): DatasetQuestionDTO =
@@ -698,6 +709,7 @@ object DatasetService {
     private fun DatasetRun.toDTO(
         includeSettingsSnapshot: Boolean,
         stats: DatasetRunStatsDTO,
+        latestJudgement: DatasetRunJudgementSummaryDTO? = DatasetJudgementService.getLatestJudgementSummary(_id),
     ): DatasetRunDTO =
         DatasetRunDTO(
             id = _id.toString(),
@@ -708,7 +720,7 @@ object DatasetService {
             startedBy = startedBy,
             stats = stats,
             note = note,
-            latestJudgement = DatasetJudgementService.getLatestJudgementSummary(_id),
+            latestJudgement = latestJudgement,
         )
 
     private fun List<DatasetRunQuestionResult>.toStats(run: DatasetRun): DatasetRunStatsDTO {
