@@ -56,7 +56,7 @@ export class PlaygroundComponent implements OnInit, OnDestroy {
 
   private static readonly STREAMING_STORAGE_KEY = 'playground.streaming';
 
-  _streaming: boolean = sessionStorage.getItem(PlaygroundComponent.STREAMING_STORAGE_KEY) === 'true';
+  _streaming: boolean = sessionStorage.getItem(PlaygroundComponent.STREAMING_STORAGE_KEY) !== 'false';
 
   set streaming(value: boolean) {
     this._streaming = value;
