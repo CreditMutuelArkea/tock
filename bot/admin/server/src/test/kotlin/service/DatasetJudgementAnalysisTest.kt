@@ -154,12 +154,14 @@ class DatasetJudgementAnalysisTest {
     }
 
     @Test
-    fun `an answer is incomplete when it leaves a sub-question unaddressed`() {
+    fun `an answer is incomplete when it addresses some sub-questions but not all`() {
         val addressed = JudgeSubQuestion("a", addressedByGroundTruth = false, addressedByAnswer = true)
         val ignored = JudgeSubQuestion("b", addressedByGroundTruth = false, addressedByAnswer = false)
 
         assertFalse(output().copy(subQuestions = listOf(addressed)).incompleteAnswer())
         assertTrue(output().copy(subQuestions = listOf(addressed, ignored)).incompleteAnswer())
+        // A refusal addresses nothing: it is not an incomplete answer.
+        assertFalse(output().copy(subQuestions = listOf(ignored)).incompleteAnswer())
     }
 
     @Test
@@ -176,6 +178,13 @@ class DatasetJudgementAnalysisTest {
         val statedInContext = fact()
         val statedOutOfContext = fact(inContext = false)
 
+        // A wrong scope classification comes first: it is decided before the context is read.
+        assertEquals(
+            JudgementProbableCause.SCOPE,
+            cause(omittedOutOfContext, condensationProblem = true, statusInconsistent = true, answerStatus = "out_of_scope"),
+        )
+        assertEquals(JudgementProbableCause.SCOPE, cause(statusInconsistent = true, answerStatus = "small_talk"))
+        assertEquals(JudgementProbableCause.RETRIEVAL, cause(omittedOutOfContext, answerStatus = "out_of_scope"))
         assertEquals(JudgementProbableCause.CONDENSATION, cause(omittedOutOfContext, condensationProblem = true))
         assertEquals(JudgementProbableCause.CONDENSATION, cause(statedInContext, condensationProblem = true, statusInconsistent = true))
         assertEquals(JudgementProbableCause.RETRIEVAL, cause(omittedOutOfContext))

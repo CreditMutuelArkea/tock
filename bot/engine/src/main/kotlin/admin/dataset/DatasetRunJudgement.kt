@@ -56,6 +56,8 @@ enum class JudgementSkipReason {
 
 /** Step of the RAG chain that most likely explains a wrong answer, derived from the judge output. */
 enum class JudgementProbableCause {
+    /** The answering LLM classified an in-scope question as out of scope or small talk (decided before reading the context). */
+    SCOPE,
     CONDENSATION,
     RETRIEVAL,
     GENERATION,

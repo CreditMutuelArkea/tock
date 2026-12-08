@@ -92,6 +92,7 @@ export enum JudgementSkipReason {
 }
 
 export enum JudgementProbableCause {
+  SCOPE = 'SCOPE',
   CONDENSATION = 'CONDENSATION',
   RETRIEVAL = 'RETRIEVAL',
   GENERATION = 'GENERATION'

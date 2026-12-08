@@ -247,6 +247,7 @@
     "dash_label": "-",
     "verdict_tooltip": "Verdict du juge pour le run {side}",
     "answer_status_tooltip": "Statut de la réponse du run {side}",
+    "answer_status_inconsistent_tooltip": "Statut jugé incohérent par le juge : {explanation}",
     "answer_statuses": {
       "found_in_context": "Trouvé",
       "not_found_in_context": "Non trouvé",
@@ -277,6 +278,7 @@
       "NO_GROUND_TRUTH": "Sans référence"
     },
     "causes": {
+      "SCOPE": "périmètre",
       "CONDENSATION": "condensation",
       "RETRIEVAL": "retrieval",
       "GENERATION": "génération"

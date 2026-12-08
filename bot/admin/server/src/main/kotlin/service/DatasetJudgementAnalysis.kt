@@ -37,6 +37,9 @@ import ai.tock.genai.orchestratorclient.responses.JudgeVerdict
 private const val RAG_TECHNICAL_ERROR_STATUS = "technical_error"
 private const val RAG_NOT_FOUND_STATUS = "not_found_in_context"
 
+/** Statuses the answering LLM decides from the subject of the question alone, before assessing the retrieved context. */
+private val RAG_SCOPE_STATUSES = setOf("out_of_scope", "small_talk")
+
 /**
  * Why a question of a run cannot be judged, decided from its run result only (without loading its dialog).
  */
@@ -177,6 +180,8 @@ internal fun analyzeJudgement(
 
 /**
  * The step of the RAG chain that most likely explains a wrong answer. First match wins:
+ * 0. an inconsistent out_of_scope or small_talk status → SCOPE: the answering LLM decides it from the subject
+ *    of the question before assessing the context, so neither retrieval nor generation is involved;
  * 1. condensation issue or fallback, with an essential fact omitted or contradicted and missing from the context,
  *    or an inconsistent status → CONDENSATION;
  * 2. an essential fact omitted or contradicted and missing from the context → RETRIEVAL;
@@ -194,6 +199,7 @@ internal fun probableCause(
     val missedFacts = essentialFacts.filter { it.status != JudgeFactStatus.STATED }
     val missedOutOfContext = missedFacts.any { !it.inContext }
     return when {
+        statusInconsistent && answerStatus in RAG_SCOPE_STATUSES -> JudgementProbableCause.SCOPE
         condensationProblem && (missedOutOfContext || statusInconsistent) -> JudgementProbableCause.CONDENSATION
         missedOutOfContext -> JudgementProbableCause.RETRIEVAL
         missedFacts.any { it.inContext } -> JudgementProbableCause.GENERATION
@@ -218,8 +224,11 @@ internal fun JudgeOutput.answerGrounding(): AnswerGrounding {
     return AnswerGrounding(answerFacts = inContext.size, groundedFacts = inContext.count { it })
 }
 
-/** True when the answer leaves a sub-question of the user question unaddressed. */
-internal fun JudgeOutput.incompleteAnswer(): Boolean = subQuestions.any { !it.addressedByAnswer }
+/**
+ * True when the answer addresses some sub-questions of the user question but not all of them.
+ * An answer addressing none is not incomplete: it does not answer, which the verdict already tells.
+ */
+internal fun JudgeOutput.incompleteAnswer(): Boolean = subQuestions.any { it.addressedByAnswer } && subQuestions.any { !it.addressedByAnswer }
 
 internal fun List<DatasetQuestionJudgement>.toJudgementStats(): DatasetRunJudgementStatsDTO {
     val judged = filter { it.state == DatasetQuestionJudgementState.COMPLETED }
