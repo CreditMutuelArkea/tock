@@ -488,6 +488,17 @@
       size="tiny"
       ghost
       shape="round"
+      [disabled]="!currentRunActions"
+      [nbTooltip]="'quality.dataset-detail.export_tooltip' | transloco"
+      (click)="exportRun()"
+    >
+      <i class="bi bi-download mr-1"></i> {{ 'quality.dataset-detail.export_button' | transloco }}
+    </button>
+    <button
+      nbButton
+      size="tiny"
+      ghost
+      shape="round"
       (click)="toggleAllFolded()"
     >
       @if (allFolded) {

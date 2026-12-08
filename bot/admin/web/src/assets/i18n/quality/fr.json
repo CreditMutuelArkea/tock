@@ -212,7 +212,9 @@
     "verdict_button": "Verdict",
     "verdict_filter_tooltip": "Afficher les questions dont le verdict du juge diffère entre les runs A et B",
     "unfold_all_button": "Tout déplier",
-    "fold_all_button": "Tout replier"
+    "fold_all_button": "Tout replier",
+    "export_button": "Exporter",
+    "export_tooltip": "Exporter le run A en JSON (questions, réponses, contexte, avis du juge) pour l'analyser ou le transmettre à un LLM"
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Vérité terrain",
@@ -262,6 +264,18 @@
     "incomplete_tooltip": "La réponse laisse une partie de la question sans réponse",
     "unfold_tooltip": "Déplier",
     "fold_tooltip": "Replier"
+  },
+  "run-export": {
+    "title": "Exporter le run",
+    "close_tooltip": "Fermer",
+    "include_documents_label": "Inclure le contenu des documents",
+    "include_documents_hint": "Le texte de chaque chunk est écrit une seule fois, même s'il sert à plusieurs questions. Sans cette option, seules les références des chunks sont exportées.",
+    "legacy_business_rules_warning": "Ce run ne contient pas les règles métier (périmètre, sujets exclus, lexique) : la configuration actuelle du bot sera exportée et signalée comme telle. Elle peut différer de celle du run.",
+    "select_all_label": "Tout sélectionner",
+    "selection_count": "{{selected}} / {{total}} sélectionnée(s)",
+    "estimated_size": "Taille estimée : {{size}} Ko",
+    "cancel_button": "Annuler",
+    "export_button": "Exporter"
   },
   "dataset-judge": {
     "judge_label": "Juge",

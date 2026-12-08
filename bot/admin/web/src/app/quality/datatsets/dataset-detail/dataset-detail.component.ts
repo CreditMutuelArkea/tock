@@ -23,6 +23,7 @@ import { hasDiffExcluding } from '../../../shared/utils';
 import { DatasetsService } from '../services/datasets.service';
 import { DatePipe } from '@angular/common';
 import { TranslocoService } from '@jsverse/transloco';
+import { DatasetRunExportComponent } from './run-export/run-export.component';
 
 interface RunDiffFlags {
   statusDiff: boolean;
@@ -537,6 +538,19 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     });
   }
 
+  /** Export run A (never the comparison run), preselecting the questions displayed by the filters. */
+  exportRun(): void {
+    this.dialogService.openDialog(DatasetRunExportComponent, {
+      context: {
+        dataset: this.dataset,
+        run: this.currentRun,
+        runActions: this.currentRunActions ?? [],
+        judgement: this.currentJudgement,
+        preselectedQuestionIds: this.anyQuestionFilterActive ? this.filteredQuestions.map((question) => question.id) : []
+      }
+    });
+  }
+
   hasPromptsDiff(): boolean {
     if (!this.comparisonRun) return false;
     return (
@@ -552,9 +566,10 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     const current = this.currentRun.settingsSnapshot ?? {};
     const comparison = this.comparisonRun.settingsSnapshot ?? {};
     const excludedKeys = ['questionAnsweringPrompt', 'questionCondensingPrompt', 'indexSessionId'];
-    if (!current.documentCompressor || !comparison.documentCompressor) {
-      excludedKeys.push('documentCompressor');
-    }
+    // Recorded only by recent runs: absent on one side, they cannot be compared.
+    (['documentCompressor', 'businessRules'] as const)
+      .filter((key) => !current[key] || !comparison[key])
+      .forEach((key) => excludedKeys.push(key));
     return hasDiffExcluding(current, comparison, excludedKeys);
   }
 

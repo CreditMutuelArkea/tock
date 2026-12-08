@@ -42,9 +42,19 @@ export interface DatasetRunStats {
   };
 }
 
+/** Business rules injected into the answering and condensing prompts at runtime. */
+export interface DatasetRunBusinessRules {
+  coveredTopics: string[];
+  excludedTopics: string[];
+  /** Terms of each lexicon group. */
+  lexiconGroups: string[][];
+}
+
 export interface DatasetRunSettingsSnapshot extends Partial<RagSettings> {
   // Absent on older runs; settings are kept as-is to support every compressor provider.
   documentCompressor?: { enabled: boolean; setting?: Record<string, unknown> };
+  // Absent on older runs.
+  businessRules?: DatasetRunBusinessRules;
 }
 
 export interface DatasetRun {

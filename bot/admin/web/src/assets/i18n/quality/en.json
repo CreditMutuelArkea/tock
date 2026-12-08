@@ -212,7 +212,9 @@
     "verdict_button": "Verdict",
     "verdict_filter_tooltip": "Show questions whose judge verdict differs between runs A and B",
     "unfold_all_button": "Unfold all",
-    "fold_all_button": "Fold all"
+    "fold_all_button": "Fold all",
+    "export_button": "Export",
+    "export_tooltip": "Export run A as JSON (questions, answers, context, judge assessment) to analyze it or share it with an LLM"
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Ground truth",
@@ -262,6 +264,18 @@
     "incomplete_tooltip": "The answer leaves part of the question unaddressed",
     "unfold_tooltip": "Unfold",
     "fold_tooltip": "Fold"
+  },
+  "run-export": {
+    "title": "Export the run",
+    "close_tooltip": "Close",
+    "include_documents_label": "Include the document contents",
+    "include_documents_hint": "The text of each chunk is written once, even when several questions use it. Without this option, only the chunk references are exported.",
+    "legacy_business_rules_warning": "This run does not contain the business rules (scope, excluded topics, lexicon): the current bot configuration will be exported and flagged as such. It may differ from the one of the run.",
+    "select_all_label": "Select all",
+    "selection_count": "{{selected}} / {{total}} selected",
+    "estimated_size": "Estimated size: {{size}} KB",
+    "cancel_button": "Cancel",
+    "export_button": "Export"
   },
   "dataset-judge": {
     "judge_label": "Judge",
