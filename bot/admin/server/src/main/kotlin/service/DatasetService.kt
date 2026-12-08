@@ -18,6 +18,7 @@ package ai.tock.bot.admin.service
 
 import ai.tock.bot.admin.bot.BotApplicationConfiguration
 import ai.tock.bot.admin.bot.BotApplicationConfigurationDAO
+import ai.tock.bot.admin.bot.businessrules.BotBusinessRulesConfigurationDAO
 import ai.tock.bot.admin.bot.compressor.BotDocumentCompressorConfigurationDAO
 import ai.tock.bot.admin.bot.rag.BotRAGConfigurationDAO
 import ai.tock.bot.admin.dataset.Dataset
@@ -80,6 +81,7 @@ object DatasetService {
     private val applicationConfigurationDAO: BotApplicationConfigurationDAO get() = injector.provide()
     private val ragConfigurationDAO: BotRAGConfigurationDAO get() = injector.provide()
     private val documentCompressorConfigurationDAO: BotDocumentCompressorConfigurationDAO get() = injector.provide()
+    private val businessRulesConfigurationDAO: BotBusinessRulesConfigurationDAO get() = injector.provide()
     private val dialogReportDAO: DialogReportDAO get() = injector.provide()
     private val objectMapper = jacksonObjectMapper()
 
@@ -637,9 +639,19 @@ object DatasetService {
             documentCompressorConfigurationDAO.findByNamespaceAndBotId(namespace, botId)?.let {
                 objectMapper.convertValue(BotDocumentCompressorConfigurationDTO(it), Map::class.java)
             } ?: mapOf("enabled" to false)
+        // Injected into the answering prompt at runtime: recorded to explain scope decisions.
+        val businessRules = businessRulesConfigurationDAO.findByNamespaceAndBotId(namespace, botId)
+        val businessRulesSnapshot =
+            mapOf(
+                "coveredTopics" to businessRules?.coveredTopics.orEmpty(),
+                "excludedTopics" to businessRules?.excludedTopics.orEmpty(),
+                "lexiconGroups" to businessRules?.lexiconGroups.orEmpty().map { it.terms },
+            )
 
         @Suppress("UNCHECKED_CAST")
-        return sanitizeSnapshot(rawSnapshot + ("documentCompressor" to compressorSnapshot)) as Map<String, Any?>
+        return sanitizeSnapshot(
+            rawSnapshot + ("documentCompressor" to compressorSnapshot) + ("businessRules" to businessRulesSnapshot),
+        ) as Map<String, Any?>
     }
 
     private fun sanitizeSnapshot(value: Any?): Any? =
