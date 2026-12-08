@@ -110,7 +110,7 @@ Work in this order.
    - status in the chatbot answer: "stated", "omitted" or "contradicted" (judge meaning, not wording);
    - in_context: true if the retrieved documents contain this fact, false otherwise.
 
-5. EXTRA FACTS. List the facts of the chatbot answer that no ground truth fact covers (a detail of a fact already listed is not an extra fact; a statement that something is unknown or not found is not a fact; links and contact details are not facts). For each:
+5. EXTRA FACTS. List the facts of the chatbot answer that no ground truth fact covers (a detail of a fact already listed is not an extra fact; a statement that something is unknown or not found is not a fact; a refusal to answer, a statement that the question is outside the assistant's scope and a redirection to another channel or contact are not facts; links and contact details are not facts). For each:
    - contradicts_ground_truth: true or false;
    - in_context: true if the retrieved documents support it, false otherwise.
 
