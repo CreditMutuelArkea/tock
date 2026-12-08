@@ -83,4 +83,20 @@ interface DatasetRunJudgementDAO {
         reason: JudgementSkipReason,
     )
 
+    /** Records a sign of progress of a RUNNING evaluation (no-op once it has ended). */
+    fun recordJudgementActivity(
+        id: Id<DatasetRunJudgement>,
+        at: Instant,
+    )
+
+    /**
+     * Fails the RUNNING evaluations with no activity since [inactiveSince] (e.g. interrupted by an admin restart).
+     * Their PENDING question judgements are left to the caller.
+     * @return the failed evaluations
+     */
+    fun failInactiveJudgements(
+        inactiveSince: Instant,
+        endTime: Instant,
+        error: String,
+    ): List<DatasetRunJudgement>
 }

@@ -46,6 +46,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 private const val DATASET_JUDGE_WORKER_POLL_INTERVAL_PROPERTY = "tock_dataset_judge_worker_poll_interval_ms"
 private const val DEFAULT_DATASET_JUDGE_WORKER_POLL_INTERVAL_MS = 2000L
 private val MIN_JUDGE_TIMER_DELAY: Duration = Duration.ofMillis(1)
+private const val DATASET_JUDGE_INACTIVITY_TIMEOUT_PROPERTY = "tock_dataset_judge_inactivity_timeout_minutes"
+
+/**
+ * A RUNNING evaluation without any judged question for this long is considered interrupted (e.g. by an admin restart).
+ * Kept well above the longest judge call, retries on provider rate limits included.
+ */
+private const val DEFAULT_DATASET_JUDGE_INACTIVITY_TIMEOUT_MINUTES = 15L
+
+/** Interrupted evaluations are looked for at most this often, not on every poll. */
+private val INACTIVE_JUDGEMENT_CHECK_INTERVAL: Duration = Duration.ofMinutes(1)
+internal const val INTERRUPTED_JUDGEMENT_ERROR = "The evaluation was interrupted (no progress for too long, e.g. after an admin restart)."
 
 /** The model and observability settings an evaluation runs with. */
 data class DatasetJudgeSettings(
@@ -79,8 +90,26 @@ internal class DatasetJudgementProcessor(
     private val runAnswers: (DatasetRun, List<DatasetRunQuestionResult>) -> Map<String, ResolvedRunAction> = DatasetService::resolveRunAnswers,
     private val judgeSettings: (String, String) -> DatasetJudgeSettings? = ::defaultJudgeSettings,
     private val clock: Clock = Clock.systemUTC(),
+    private val inactivityTimeout: Duration =
+        Duration.ofMinutes(longProperty(DATASET_JUDGE_INACTIVITY_TIMEOUT_PROPERTY, DEFAULT_DATASET_JUDGE_INACTIVITY_TIMEOUT_MINUTES)),
 ) {
     private val logger = KotlinLogging.logger {}
+
+    /**
+     * Fails the RUNNING evaluations without progress for [inactivityTimeout] and their pending questions.
+     * Safe with several admin instances: an evaluation still processed by a slow instance is failed, and the
+     * later writes of that instance are ignored (they require a RUNNING evaluation or a PENDING question).
+     * @return the number of failed evaluations
+     */
+    fun failInactiveJudgements(): Int {
+        val now = now()
+        val failed = judgementDAO.failInactiveJudgements(now.minus(inactivityTimeout), now, INTERRUPTED_JUDGEMENT_ERROR)
+        failed.forEach { judgement ->
+            logger.warn { "Judgement ${judgement._id} of dataset run ${judgement.runId} made no progress since ${judgement.lastActivityAt ?: judgement.startTime}; marked as failed." }
+            judgementDAO.failPendingQuestionJudgements(judgement._id, now, INTERRUPTED_JUDGEMENT_ERROR)
+        }
+        return failed.size
+    }
 
     fun processNextQueuedJudgement(): Boolean {
         val judgement = judgementDAO.claimNextQueuedJudgement() ?: return false
@@ -126,6 +155,7 @@ internal class DatasetJudgementProcessor(
                     settings = settings,
                 ),
             )
+            judgementDAO.recordJudgementActivity(judgement._id, now())
         }
 
         if (judgementDAO.finishJudgement(judgement._id, DatasetRunJudgementState.COMPLETED, now()) != null) {
@@ -242,6 +272,9 @@ object DatasetJudgeWorker {
 
     private val executor: Executor by lazy { injector.provide() }
 
+    @Volatile
+    private var lastInactiveJudgementCheck: Instant = Instant.EPOCH
+
     fun start() {
         if (!started.compareAndSet(false, true)) {
             return
@@ -260,6 +293,11 @@ object DatasetJudgeWorker {
         executor.executeBlocking {
             try {
                 val processor = DatasetJudgementProcessor()
+                val now = Instant.now()
+                if (Duration.between(lastInactiveJudgementCheck, now) >= INACTIVE_JUDGEMENT_CHECK_INTERVAL) {
+                    lastInactiveJudgementCheck = now
+                    processor.failInactiveJudgements()
+                }
                 while (processor.processNextQueuedJudgement()) {
                     // Drain the queue while we own the worker slot.
                 }

@@ -225,6 +225,29 @@ class DatasetMongoDAOTest : AbstractTest() {
     }
 
     @Test
+    fun `only running judgements without recent activity are failed as inactive`() {
+        val run = run(DatasetRunState.COMPLETED)
+        val now = Instant.now()
+        val stale = judgement(run).copy(state = DatasetRunJudgementState.RUNNING, startTime = now.minusSeconds(3600), lastActivityAt = now.minusSeconds(1800))
+        val legacy = judgement(run).copy(state = DatasetRunJudgementState.RUNNING, startTime = now.minusSeconds(3600))
+        val active = judgement(run).copy(state = DatasetRunJudgementState.RUNNING, startTime = now.minusSeconds(3600))
+        val queued = judgement(run).copy(createdAt = now.minusSeconds(3600))
+        listOf(stale, legacy, active, queued).forEach { DatasetMongoDAO.createJudgement(it, emptyList()) }
+        DatasetMongoDAO.recordJudgementActivity(active._id, now)
+
+        // Restricted to this test: the database may hold other evaluations.
+        val ids = setOf(stale._id, legacy._id, active._id, queued._id)
+        val failed = DatasetMongoDAO.failInactiveJudgements(now.minusSeconds(900), now, "interrupted").map { it._id }.filter { it in ids }
+
+        assertEquals(setOf(stale._id, legacy._id), failed.toSet())
+        assertEquals(DatasetRunJudgementState.FAILED, DatasetMongoDAO.getJudgementById(stale._id)?.state)
+        assertEquals("interrupted", DatasetMongoDAO.getJudgementById(legacy._id)?.error)
+        assertEquals(DatasetRunJudgementState.RUNNING, DatasetMongoDAO.getJudgementById(active._id)?.state)
+        assertEquals(DatasetRunJudgementState.QUEUED, DatasetMongoDAO.getJudgementById(queued._id)?.state)
+        assertEquals(emptyList(), DatasetMongoDAO.failInactiveJudgements(now.minusSeconds(900), now, "interrupted").map { it._id }.filter { it in ids })
+    }
+
+    @Test
     fun `deleting a run or a dataset deletes its judgements`() {
         val run = run(DatasetRunState.COMPLETED)
         val judgement = judgement(run)

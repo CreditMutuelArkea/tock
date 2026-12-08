@@ -79,6 +79,8 @@ data class DatasetRunJudgement(
     val startedBy: String,
     val createdAt: Instant,
     val startTime: Instant? = null,
+    /** Last sign of progress of a RUNNING evaluation (claim or judged question), used to detect interrupted ones. */
+    val lastActivityAt: Instant? = null,
     val endTime: Instant? = null,
     val error: String? = null,
 )

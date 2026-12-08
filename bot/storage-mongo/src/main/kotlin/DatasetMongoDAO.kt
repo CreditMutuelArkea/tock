@@ -56,7 +56,9 @@ import org.litote.kmongo.findOneById
 import org.litote.kmongo.getCollection
 import org.litote.kmongo.group
 import org.litote.kmongo.`in`
+import org.litote.kmongo.lt
 import org.litote.kmongo.match
+import org.litote.kmongo.or
 import org.litote.kmongo.save
 import org.litote.kmongo.sort
 import java.time.Instant
@@ -317,10 +319,13 @@ internal object DatasetMongoDAO : DatasetDAO, DatasetRunDAO, DatasetRunJudgement
     override fun claimNextQueuedJudgement(): DatasetRunJudgement? =
         datasetRunJudgementCol.findOneAndUpdate(
             DatasetRunJudgement::state eq DatasetRunJudgementState.QUEUED,
-            combine(
-                set(DatasetRunJudgement::state.name, DatasetRunJudgementState.RUNNING),
-                set(DatasetRunJudgement::startTime.name, Instant.now()),
-            ),
+            Instant.now().let { now ->
+                combine(
+                    set(DatasetRunJudgement::state.name, DatasetRunJudgementState.RUNNING),
+                    set(DatasetRunJudgement::startTime.name, now),
+                    set(DatasetRunJudgement::lastActivityAt.name, now),
+                )
+            },
             FindOneAndUpdateOptions()
                 .sort(ascending(DatasetRunJudgement::createdAt.name))
                 .returnDocument(ReturnDocument.AFTER),
@@ -442,6 +447,41 @@ internal object DatasetMongoDAO : DatasetDAO, DatasetRunDAO, DatasetRunJudgement
             ),
         )
     }
+
+    override fun recordJudgementActivity(
+        id: Id<DatasetRunJudgement>,
+        at: Instant,
+    ) {
+        datasetRunJudgementCol.updateOne(
+            and(DatasetRunJudgement::_id eq id, DatasetRunJudgement::state eq DatasetRunJudgementState.RUNNING),
+            set(DatasetRunJudgement::lastActivityAt.name, at),
+        )
+    }
+
+    override fun failInactiveJudgements(
+        inactiveSince: Instant,
+        endTime: Instant,
+        error: String,
+    ): List<DatasetRunJudgement> =
+        generateSequence {
+            // One by one, so that each evaluation is failed by a single admin instance.
+            datasetRunJudgementCol.findOneAndUpdate(
+                and(
+                    DatasetRunJudgement::state eq DatasetRunJudgementState.RUNNING,
+                    or(
+                        DatasetRunJudgement::lastActivityAt lt inactiveSince,
+                        // Evaluations started before lastActivityAt existed.
+                        and(DatasetRunJudgement::lastActivityAt eq null, DatasetRunJudgement::startTime lt inactiveSince),
+                    ),
+                ),
+                combine(
+                    set(DatasetRunJudgement::state.name, DatasetRunJudgementState.FAILED),
+                    set(DatasetRunJudgement::endTime.name, endTime),
+                    set(DatasetRunJudgement::error.name, error),
+                ),
+                FindOneAndUpdateOptions().returnDocument(ReturnDocument.AFTER),
+            )
+        }.toList()
 
     private fun deleteJudgementsByRunId(runId: Id<DatasetRun>) {
         datasetRunJudgementCol.deleteMany(DatasetRunJudgement::runId eq runId)

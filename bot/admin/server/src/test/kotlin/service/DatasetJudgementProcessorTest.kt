@@ -53,6 +53,7 @@ import io.mockk.verify
 import org.junit.jupiter.api.Test
 import org.litote.kmongo.newId
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
@@ -227,6 +228,28 @@ class DatasetJudgementProcessorTest {
 
         verify(exactly = 0) { judgeService.judge(any()) }
         verify(exactly = 0) { judgementDAO.finishJudgement(any(), DatasetRunJudgementState.COMPLETED, any(), any()) }
+    }
+
+    @Test
+    fun `each judged question records the activity of the evaluation`() {
+        givenRun("q1", "q2")
+        every { judgeService.judge(any()) } returns JudgeResponse(JudgeStatus.OK, output(), "{raw}")
+
+        processor(mapOf("q1" to resolved(ragAnswer()), "q2" to resolved(ragAnswer()))).processNextQueuedJudgement()
+
+        verify(exactly = 2) { judgementDAO.recordJudgementActivity(judgement._id, clock.instant()) }
+    }
+
+    @Test
+    fun `inactive evaluations and their pending questions are failed`() {
+        val inactive = judgement.copy(lastActivityAt = clock.instant().minusSeconds(3600))
+        val inactiveSince = slot<Instant>()
+        every { judgementDAO.failInactiveJudgements(capture(inactiveSince), any(), any()) } returns listOf(inactive)
+
+        assertEquals(1, processor(emptyMap()).failInactiveJudgements())
+
+        assertEquals(clock.instant().minus(Duration.ofMinutes(15)), inactiveSince.captured)
+        verify { judgementDAO.failPendingQuestionJudgements(inactive._id, clock.instant(), INTERRUPTED_JUDGEMENT_ERROR) }
     }
 
     @Test
