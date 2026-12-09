@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of, Subject, takeUntil } from 'rxjs';
-import { catchError, filter, skip, switchMap, take } from 'rxjs/operators';
+import { catchError, filter, finalize, skip, switchMap, take } from 'rxjs/operators';
 import { BotConfigurationService } from '../../../core/bot-configuration.service';
 import {
   Dataset,
@@ -69,6 +69,8 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
   private readonly destroy$: Subject<boolean> = new Subject();
 
   loading: boolean = true;
+  /** The answers and judgements of the selected runs are loading (initial load or run switch). */
+  loadingEntries: boolean = false;
 
   dataset: Dataset;
 
@@ -386,13 +388,17 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     const latestJudgement = (run: DatasetRun | null) =>
       run ? this.datasetsService.getLatestRunJudgement(this.dataset.id, run.id).pipe(catchError(() => of(null))) : of(null);
 
+    this.loadingEntries = true;
     forkJoin({
       current: this.datasetsService.getRunActions(this.dataset.id, this.currentRun.id),
       comparison: this.comparisonRun ? this.datasetsService.getRunActions(this.dataset.id, this.comparisonRun.id) : of([]),
       currentJudgement: latestJudgement(this.currentRun),
       comparisonJudgement: latestJudgement(this.comparisonRun)
     })
-      .pipe(takeUntil(this.destroy$))
+      .pipe(
+        finalize(() => (this.loadingEntries = false)),
+        takeUntil(this.destroy$)
+      )
       .subscribe(({ current, comparison, currentJudgement, comparisonJudgement }) => {
         this.currentRunActions = current as DatasetRunAction[];
         this.comparisonRunActions = comparison as DatasetRunAction[];

@@ -540,9 +540,14 @@
     </button>
   </div>
 </tock-sticky-menu>
-} @if (!loading) {
+} @if (loading || loadingEntries) {
+<div
+  class="entries-loading mt-4"
+  [nbSpinner]="true"
+></div>
+} @else {
 <div class="mt-4">
-  @if (!loading && filteredQuestions.length === 0) {
+  @if (filteredQuestions.length === 0) {
   <tock-no-data-found
     [title]="'quality.dataset-detail.no_entry_found' | transloco"
     class="mt-3"

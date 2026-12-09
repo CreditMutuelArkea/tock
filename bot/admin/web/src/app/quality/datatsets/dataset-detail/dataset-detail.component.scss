@@ -234,3 +234,8 @@
   font-size: 0.7rem;
   color: var(--text-hint-color);
 }
+
+// Room for the spinner while the dataset or the entries of the selected runs load
+.entries-loading {
+  min-height: 12rem;
+}
