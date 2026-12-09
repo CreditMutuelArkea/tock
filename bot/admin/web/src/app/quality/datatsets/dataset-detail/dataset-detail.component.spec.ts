@@ -72,7 +72,7 @@ describe('DatasetDetailComponent comparison selection', () => {
   });
 
   describe('judge filters', () => {
-    const questions = ['q1', 'q2', 'q3'].map((id) => ({ id, question: id, groundTruth: '' }) as DatasetQuestion);
+    const questions = ['q1', 'q2', 'q3'].map((id) => ({ id, question: id, groundTruth: '' } as DatasetQuestion));
     const judged = (questionId: string, verdict: JudgeVerdict, flags: Partial<DatasetQuestionJudgement> = {}) =>
       ({
         questionId,
@@ -85,16 +85,27 @@ describe('DatasetDetailComponent comparison selection', () => {
         condensationFallback: false,
         polarityIssue: false,
         ...flags
-      }) as DatasetQuestionJudgement;
+      } as DatasetQuestionJudgement);
     const judgement = (questionJudgements: DatasetQuestionJudgement[]) =>
-      ({ judgement: { state: DatasetRunJudgementState.COMPLETED }, questions: questionJudgements }) as DatasetRunJudgement;
+      ({ judgement: { state: DatasetRunJudgementState.COMPLETED }, questions: questionJudgements } as DatasetRunJudgement);
 
     beforeEach(() =>
       open([latest, older], older.id, questions, {
         latest: judgement([
           judged('q1', JudgeVerdict.NOT_EVALUABLE, { groundTruthMissing: true, answerFacts: 2, groundedFacts: 2 }),
-          judged('q2', JudgeVerdict.NOT_FAITHFUL, { condensationFallback: true, incompleteAnswer: true }),
-          judged('q3', JudgeVerdict.PARTIALLY_FAITHFUL, { unsupportedExtraFacts: true, answerFacts: 3, groundedFacts: 2 })
+          judged('q2', JudgeVerdict.NOT_FAITHFUL, {
+            condensationFallback: true,
+            incompleteAnswer: true,
+            essentialFacts: 2,
+            essentialFactsInContext: 0
+          }),
+          judged('q3', JudgeVerdict.PARTIALLY_FAITHFUL, {
+            unsupportedExtraFacts: true,
+            answerFacts: 3,
+            groundedFacts: 2,
+            essentialFacts: 2,
+            essentialFactsInContext: 2
+          })
         ]),
         older: judgement([judged('q1', JudgeVerdict.NOT_EVALUABLE, { groundTruthMissing: true }), judged('q2', JudgeVerdict.FAITHFUL)])
       })
@@ -127,6 +138,16 @@ describe('DatasetDetailComponent comparison selection', () => {
 
       component.judgeFilters = { ...component.judgeFilters, noGroundTruth: false, incomplete: true };
       expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q2']);
+    });
+
+    it('filters run A on the expected information missing from the retrieved chunks', () => {
+      component.showComparison = false;
+      component.judgeFilters.notRetrieved = true;
+      expect(component.filteredQuestions.map((q) => q.id)).toEqual(['q2']);
+      expect(component.contextCoverageSummary(component.currentJudgement)).toEqual([
+        { coverage: 'complete', count: 1 },
+        { coverage: 'missing', count: 1 }
+      ]);
     });
 
     it('keeps only the questions whose verdict changes between A and B', () => {

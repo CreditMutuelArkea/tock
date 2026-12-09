@@ -112,7 +112,14 @@ const judgement: DatasetRunJudgement = {
   },
   promptSnapshot: 'judge prompt',
   questions: [
-    questionJudgement('q1', { verdict: JudgeVerdict.FAITHFUL, answerFacts: 2, groundedFacts: 2, rawOutput: 'raw' }),
+    questionJudgement('q1', {
+      verdict: JudgeVerdict.FAITHFUL,
+      answerFacts: 2,
+      groundedFacts: 2,
+      essentialFacts: 3,
+      essentialFactsInContext: 1,
+      rawOutput: 'raw'
+    }),
     questionJudgement('q2', { state: DatasetQuestionJudgementState.SKIPPED, skipReason: JudgementSkipReason.NOT_RAG })
   ]
 };
@@ -204,7 +211,12 @@ describe('buildRunExport', () => {
     const [judged, skipped, failed] = exportOf(['q1', 'q2', 'q3']).entries;
 
     expect(judged.judge).toEqual(
-      jasmine.objectContaining({ state: 'COMPLETED', verdict: JudgeVerdict.FAITHFUL, grounding: { answerFacts: 2, groundedFacts: 2 } })
+      jasmine.objectContaining({
+        state: 'COMPLETED',
+        verdict: JudgeVerdict.FAITHFUL,
+        grounding: { answerFacts: 2, groundedFacts: 2 },
+        contextCoverage: { essentialFacts: 3, essentialFactsInContext: 1 }
+      })
     );
     expect(JSON.stringify(judged.judge)).not.toContain('raw');
     expect(skipped.groundTruth).toBeNull();

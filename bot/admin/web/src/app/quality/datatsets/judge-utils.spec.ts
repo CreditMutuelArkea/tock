@@ -17,6 +17,8 @@
 import { DatasetQuestionJudgement, DatasetRunJudgementState, DatasetRunJudgementStats, JudgeVerdict } from './models';
 import {
   answerGroundingStatus,
+  contextCoverage,
+  contextCoverageCounts,
   isAnswerUngrounded,
   isJudgementActive,
   judgeFlagCount,
@@ -72,7 +74,7 @@ describe('judge utils', () => {
   });
 
   it('rates the answer grounding', () => {
-    const grounding = (groundedFacts: number, answerFacts: number) => ({ groundedFacts, answerFacts }) as DatasetQuestionJudgement;
+    const grounding = (groundedFacts: number, answerFacts: number) => ({ groundedFacts, answerFacts } as DatasetQuestionJudgement);
     expect(answerGroundingStatus(grounding(3, 3))).toBe('success');
     expect(answerGroundingStatus(grounding(2, 3))).toBe('warning');
     expect(answerGroundingStatus(grounding(1, 3))).toBe('danger');
@@ -81,6 +83,21 @@ describe('judge utils', () => {
     expect(isAnswerUngrounded(grounding(2, 3))).toBeTrue();
     expect(isAnswerUngrounded(grounding(3, 3))).toBeFalse();
     expect(isAnswerUngrounded({} as DatasetQuestionJudgement)).toBeFalse();
+  });
+
+  it('tells whether the expected information was retrieved', () => {
+    const coverage = (essentialFactsInContext: number, essentialFacts: number) =>
+      ({ essentialFactsInContext, essentialFacts } as DatasetQuestionJudgement);
+    expect(contextCoverage(coverage(2, 2))).toBe('complete');
+    expect(contextCoverage(coverage(1, 2))).toBe('partial');
+    expect(contextCoverage(coverage(0, 2))).toBe('missing');
+    expect(contextCoverage(coverage(0, 0))).toBeNull();
+    expect(contextCoverage({} as DatasetQuestionJudgement)).toBeNull();
+    expect(contextCoverageCounts([coverage(2, 2), coverage(0, 1), coverage(0, 3), {} as DatasetQuestionJudgement])).toEqual({
+      complete: 1,
+      partial: 0,
+      missing: 2
+    });
   });
 
   it('colors the RAG answer statuses', () => {

@@ -229,6 +229,7 @@ object DatasetJudgementService {
 
     private fun DatasetQuestionJudgement.toDTO(): DatasetQuestionJudgementDTO {
         val grounding = output?.answerGrounding()
+        val coverage = output?.contextCoverage()
         return DatasetQuestionJudgementDTO(
             questionId = questionId,
             state = state,
@@ -238,6 +239,8 @@ object DatasetJudgementService {
             groundTruthReviewNeeded = groundTruthReviewNeeded,
             answerFacts = grounding?.answerFacts,
             groundedFacts = grounding?.groundedFacts,
+            essentialFacts = coverage?.essentialFacts,
+            essentialFactsInContext = coverage?.essentialFactsInContext,
             incompleteAnswer = output?.incompleteAnswer() ?: false,
             unsupportedExtraFacts = unsupportedExtraFacts,
             statusInconsistent = statusInconsistent,

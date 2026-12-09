@@ -8,7 +8,14 @@ import {
   SourcesDiffResult,
   SourceInfos
 } from '../../models';
-import { JUDGE_VERDICT_STATUS, answerGroundingStatus, judgeVerdictLabelKey, ragAnswerStatusLevel } from '../../judge-utils';
+import {
+  CONTEXT_COVERAGE_STATUS,
+  JUDGE_VERDICT_STATUS,
+  answerGroundingStatus,
+  contextCoverage,
+  judgeVerdictLabelKey,
+  ragAnswerStatusLevel
+} from '../../judge-utils';
 import { DialogReport } from '../../../../shared/model/dialog-data';
 import { markedParser } from '../../../../shared/utils/markup.utils';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -46,6 +53,8 @@ export class DatasetDetailEntryComponent implements OnChanges {
   readonly verdictStatus = JUDGE_VERDICT_STATUS;
   readonly verdictLabelKey = judgeVerdictLabelKey;
   readonly groundingStatus = answerGroundingStatus;
+  readonly coverage = contextCoverage;
+  readonly coverageStatus = CONTEXT_COVERAGE_STATUS;
   readonly answerStatusLevel = ragAnswerStatusLevel;
 
   /** Status of the RAG answer of each run (found_in_context, not_found_in_context...), null for a non RAG answer. */

@@ -28,7 +28,7 @@
           }
         </div>
 
-        <div class="d-flex flex-wrap justify-content-end gap-05">
+        <div class="d-flex flex-column align-items-end gap-05">
           <ng-container
             *ngTemplateOutlet="runPills; context: { side: 'A', status: currentAnswerStatus, judgement: currentJudgement }"
           ></ng-container>
@@ -36,7 +36,10 @@
           <ng-container
             *ngTemplateOutlet="runPills; context: { side: 'B', status: comparisonAnswerStatus, judgement: comparisonJudgement }"
           ></ng-container>
-          } @if (questionDiverges) {
+          }
+          <!-- Differences between the runs, on their own line under the indicators of each run -->
+          <div class="run-diff-tags d-flex flex-wrap justify-content-end gap-05">
+          @if (questionDiverges) {
           <span
             class="tag text-nowrap changed"
             [nbTooltip]="'quality.dataset-detail-entry.question_edited_tooltip' | transloco"
@@ -77,6 +80,7 @@
             {{ actionTypeTransition }}
           </span>
           }
+          </div>
         </div>
 
         <button
@@ -372,6 +376,18 @@
       [nbTooltip]="'quality.dataset-detail-entry.verdict_tooltip' | transloco: { side: side }"
     >
       {{ verdictLabelKey(judgement) | transloco }}
+    </span>
+    } @if (coverage(judgement); as coverageLevel) {
+    <span
+      class="verdict-pill text-nowrap"
+      [ngClass]="'verdict-pill--' + coverageStatus[coverageLevel]"
+      [nbTooltip]="
+        'quality.dataset-detail-entry.context_coverage_tooltip'
+          | transloco: { side: side, inContext: judgement.essentialFactsInContext, total: judgement.essentialFacts }
+      "
+    >
+      <i class="bi bi-search"></i>
+      {{ 'quality.dataset-detail-entry.context_coverage.' + coverageLevel | transloco: { inContext: judgement.essentialFactsInContext, total: judgement.essentialFacts } }}
     </span>
     } @if (groundingStatus(judgement); as grounding) {
     <span

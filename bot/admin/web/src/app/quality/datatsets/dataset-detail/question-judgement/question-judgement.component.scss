@@ -96,6 +96,15 @@
     flex-shrink: 0;
     font-size: 0.8rem;
   }
+  .fact-text {
+    flex: 1 1 auto;
+  }
+  // Importance and presence in the context, aligned on the right of the section
+  .fact-qualifiers {
+    flex-shrink: 0;
+    margin-left: auto;
+    white-space: nowrap;
+  }
 }
 .issue-tag {
   margin-left: 0.25rem;

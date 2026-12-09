@@ -15,7 +15,15 @@ import {
   JudgeVerdict,
   JudgementProbableCause
 } from '../models';
-import { isAnswerUngrounded, judgeFlagCount, questionNeedsReview } from '../judge-utils';
+import {
+  CONTEXT_COVERAGE_STATUS,
+  ContextCoverage,
+  contextCoverage,
+  contextCoverageCounts,
+  isAnswerUngrounded,
+  judgeFlagCount,
+  questionNeedsReview
+} from '../judge-utils';
 import { SettingsService } from '../../../core-nlp/settings.service';
 import { DialogService } from '../../../core-nlp/dialog.service';
 import { DatasetDetailSettingsDiffComponent, SettingsDiffCurrentTabs } from './settings-diff/settings-diff.component';
@@ -47,6 +55,8 @@ interface JudgeFilters {
   ungrounded: boolean;
   incomplete: boolean;
   noGroundTruth: boolean;
+  /** The essential facts of the ground truth were not all retrieved. */
+  notRetrieved: boolean;
 }
 
 @Component({
@@ -95,7 +105,8 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     toReview: false,
     ungrounded: false,
     incomplete: false,
-    noGroundTruth: false
+    noGroundTruth: false,
+    notRetrieved: false
   };
 
   /** Fold state applied to every question card by the "fold all / unfold all" button; cards start folded. */
@@ -125,6 +136,16 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
     const counts = judgement.judgement.stats.probableCauseCounts ?? ({} as Record<JudgementProbableCause, number>);
     return Object.values(JudgementProbableCause)
       .map((cause) => ({ cause, count: counts[cause] ?? 0 }))
+      .filter((entry) => entry.count > 0);
+  }
+
+  readonly coverageStatus = CONTEXT_COVERAGE_STATUS;
+
+  /** Questions of a judgement whose expected information was fully, partly or not retrieved, without the empty counts. */
+  contextCoverageSummary(judgement: DatasetRunJudgement): { coverage: ContextCoverage; count: number }[] {
+    const counts = contextCoverageCounts(judgement.questions ?? []);
+    return (['complete', 'partial', 'missing'] as ContextCoverage[])
+      .map((coverage) => ({ coverage, count: counts[coverage] }))
       .filter((entry) => entry.count > 0);
   }
 
@@ -208,7 +229,8 @@ export class DatasetDetailComponent implements OnInit, AfterViewInit, OnDestroy 
       (this.judgeFilters.toReview && questionNeedsReview(judgement)) ||
       (this.judgeFilters.ungrounded && isAnswerUngrounded(judgement)) ||
       (this.judgeFilters.incomplete && !!judgement.incompleteAnswer) ||
-      (this.judgeFilters.noGroundTruth && !!judgement.groundTruthMissing)
+      (this.judgeFilters.noGroundTruth && !!judgement.groundTruthMissing) ||
+      (this.judgeFilters.notRetrieved && ['partial', 'missing'].includes(contextCoverage(judgement)))
     );
   }
 

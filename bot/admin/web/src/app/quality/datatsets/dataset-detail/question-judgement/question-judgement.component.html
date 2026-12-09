@@ -73,10 +73,18 @@
           [ngClass]="factStatusClass(fact)"
           [nbTooltip]="'quality.dataset-judge.fact_status.' + fact.status | transloco"
         ></nb-icon>
-        <span [class.font-weight-bold]="fact.importance === 'essential'">{{ fact.fact }}</span>
-        <span class="text-muted">
-          · {{ 'quality.dataset-judge.importance.' + fact.importance | transloco }} ·
-          {{ (fact.inContext ? 'quality.dataset-judge.in_context' : 'quality.dataset-judge.not_in_context') | transloco }}
+        <span
+          class="fact-text"
+          [class.font-weight-bold]="fact.importance === 'essential'"
+          >{{ fact.fact }}</span
+        >
+        <span class="fact-qualifiers text-muted">
+          {{ 'quality.dataset-judge.importance.' + fact.importance | transloco }} ·
+          <span
+            [class.text-danger]="!fact.inContext && fact.importance === 'essential'"
+            [nbTooltip]="(fact.inContext ? 'quality.dataset-judge.in_context_tooltip' : 'quality.dataset-judge.not_in_context_tooltip') | transloco"
+            >{{ (fact.inContext ? 'quality.dataset-judge.in_context' : 'quality.dataset-judge.not_in_context') | transloco }}</span
+          >
         </span>
       </div>
       } @empty {

@@ -214,7 +214,16 @@
     "unfold_all_button": "Tout déplier",
     "fold_all_button": "Tout replier",
     "export_button": "Exporter",
-    "export_tooltip": "Exporter le run A en JSON (questions, réponses, contexte, avis du juge) pour l'analyser ou le transmettre à un LLM"
+    "export_tooltip": "Exporter le run A en JSON (questions, réponses, contexte, avis du juge) pour l'analyser ou le transmettre à un LLM",
+    "judge_not_retrieved_button": "Info non remontée",
+    "judge_not_retrieved_filter_tooltip": "Afficher les questions dont l'information attendue (faits essentiels de la vérité terrain) n'était pas, ou pas entièrement, dans les chunks remontés",
+    "context_coverage_summary_label": "Info attendue dans le contexte :",
+    "context_coverage_summary_tooltip": "Questions dont les faits essentiels de la vérité terrain figuraient dans les chunks remontés, selon le juge. Une info absente du contexte manque au corpus ou n'a pas été trouvée par la recherche : le juge ne peut pas trancher.",
+    "context_coverage": {
+      "complete": "{count, plural, =1 {# complète} other {# complètes}}",
+      "partial": "{count, plural, =1 {# partielle} other {# partielles}}",
+      "missing": "{count, plural, =1 {# absente} other {# absentes}}"
+    }
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Vérité terrain",
@@ -263,7 +272,13 @@
     "incomplete_label": "Incomplète",
     "incomplete_tooltip": "La réponse laisse une partie de la question sans réponse",
     "unfold_tooltip": "Déplier",
-    "fold_tooltip": "Replier"
+    "fold_tooltip": "Replier",
+    "context_coverage_tooltip": "Run {side} : {inContext} des {total} faits essentiels de la vérité terrain figuraient dans les chunks remontés, quoi qu'en ait fait la réponse",
+    "context_coverage": {
+      "complete": "Info remontée",
+      "partial": "Info partielle {inContext}/{total}",
+      "missing": "Info absente du contexte"
+    }
   },
   "run-export": {
     "title": "Exporter le run",
@@ -352,7 +367,9 @@
       "inconsistent": "Incohérent",
       "not_evaluable": "Non jugeable"
     },
-    "justification": "Justification"
+    "justification": "Justification",
+    "in_context_tooltip": "Le juge a trouvé ce fait dans les chunks remontés et transmis au LLM de réponse",
+    "not_in_context_tooltip": "Le juge n'a pas trouvé ce fait dans les chunks remontés : la réponse ne pouvait pas s'appuyer dessus. Il manque au corpus ou n'a pas été trouvé par la recherche."
   },
   "settings-diff": {
     "title": "Comparaison des paramètres",

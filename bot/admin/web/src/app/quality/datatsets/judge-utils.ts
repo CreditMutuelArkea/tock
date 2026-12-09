@@ -14,7 +14,13 @@
  * limitations under the License.
  */
 
-import { DatasetQuestionJudgement, DatasetRunJudgementState, DatasetRunJudgementStats, DatasetRunJudgementSummary, JudgeVerdict } from './models';
+import {
+  DatasetQuestionJudgement,
+  DatasetRunJudgementState,
+  DatasetRunJudgementStats,
+  DatasetRunJudgementSummary,
+  JudgeVerdict
+} from './models';
 
 /** Display order of the verdicts in the stacked bars. */
 export const JUDGE_VERDICT_ORDER: JudgeVerdict[] = [
@@ -102,4 +108,30 @@ export function ragAnswerStatusLevel(status: string | null | undefined): string 
 /** True when a question judgement needs a second look. */
 export function questionNeedsReview(judgement: DatasetQuestionJudgement | null | undefined): boolean {
   return !!judgement && (judgement.groundTruthReviewNeeded || judgement.unsupportedExtraFacts || judgement.statusInconsistent);
+}
+
+/** Whether the information expected by the ground truth reached the answering LLM: all, part or none of its essential facts. */
+export type ContextCoverage = 'complete' | 'partial' | 'missing';
+
+export const CONTEXT_COVERAGE_STATUS: Record<ContextCoverage, string> = {
+  complete: 'success',
+  partial: 'warning',
+  missing: 'danger'
+};
+
+/** Coverage of the essential ground truth facts by the retrieved documents; null without ground truth fact. */
+export function contextCoverage(judgement: DatasetQuestionJudgement | null | undefined): ContextCoverage | null {
+  if (!judgement?.essentialFacts || judgement.essentialFactsInContext == null) return null;
+  if (judgement.essentialFactsInContext === judgement.essentialFacts) return 'complete';
+  return judgement.essentialFactsInContext > 0 ? 'partial' : 'missing';
+}
+
+/** Number of questions of a judgement per context coverage, without the questions it does not apply to. */
+export function contextCoverageCounts(judgements: DatasetQuestionJudgement[]): Record<ContextCoverage, number> {
+  const counts: Record<ContextCoverage, number> = { complete: 0, partial: 0, missing: 0 };
+  judgements.forEach((judgement) => {
+    const coverage = contextCoverage(judgement);
+    if (coverage) counts[coverage]++;
+  });
+  return counts;
 }

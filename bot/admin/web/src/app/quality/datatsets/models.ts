@@ -184,6 +184,9 @@ export interface DatasetQuestionJudgement {
   /** Facts of the answer listed by the judge, and those the retrieved documents support. */
   answerFacts?: number | null;
   groundedFacts?: number | null;
+  /** Essential facts of the ground truth, and those found in the retrieved documents (whatever the answer made of them). */
+  essentialFacts?: number | null;
+  essentialFactsInContext?: number | null;
   /** The answer leaves a sub-question unaddressed. */
   incompleteAnswer?: boolean;
   unsupportedExtraFacts: boolean;

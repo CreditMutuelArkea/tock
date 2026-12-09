@@ -154,6 +154,24 @@ class DatasetJudgementAnalysisTest {
     }
 
     @Test
+    fun `context coverage counts the essential ground truth facts found in the retrieved documents`() {
+        val judged =
+            output(
+                facts =
+                    listOf(
+                        fact(status = JudgeFactStatus.OMITTED, inContext = true),
+                        fact(status = JudgeFactStatus.STATED, inContext = false),
+                        fact(status = JudgeFactStatus.CONTRADICTED, inContext = true),
+                        fact(importance = JudgeFactImportance.SECONDARY, inContext = false),
+                    ),
+            )
+
+        assertEquals(ContextCoverage(essentialFacts = 3, essentialFactsInContext = 2), judged.contextCoverage())
+        assertNull(output(facts = listOf(fact(importance = JudgeFactImportance.SECONDARY))).contextCoverage())
+        assertNull(output(facts = emptyList()).contextCoverage())
+    }
+
+    @Test
     fun `an answer is incomplete when it addresses some sub-questions but not all`() {
         val addressed = JudgeSubQuestion("a", addressedByGroundTruth = false, addressedByAnswer = true)
         val ignored = JudgeSubQuestion("b", addressedByGroundTruth = false, addressedByAnswer = false)

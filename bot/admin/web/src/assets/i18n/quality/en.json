@@ -214,7 +214,16 @@
     "unfold_all_button": "Unfold all",
     "fold_all_button": "Fold all",
     "export_button": "Export",
-    "export_tooltip": "Export run A as JSON (questions, answers, context, judge assessment) to analyze it or share it with an LLM"
+    "export_tooltip": "Export run A as JSON (questions, answers, context, judge assessment) to analyze it or share it with an LLM",
+    "judge_not_retrieved_button": "Info not retrieved",
+    "judge_not_retrieved_filter_tooltip": "Show the questions whose expected information (essential facts of the ground truth) was not, or not entirely, in the retrieved chunks",
+    "context_coverage_summary_label": "Expected info in the context:",
+    "context_coverage_summary_tooltip": "Questions whose essential ground truth facts were in the retrieved chunks, according to the judge. Information absent from the context is missing from the corpus or was not found by the retrieval: the judge cannot tell which.",
+    "context_coverage": {
+      "complete": "{count} complete",
+      "partial": "{count} partial",
+      "missing": "{count} missing"
+    }
   },
   "dataset-detail-entry": {
     "ground_truth_tag": "Ground truth",
@@ -263,7 +272,13 @@
     "incomplete_label": "Incomplete",
     "incomplete_tooltip": "The answer leaves part of the question unaddressed",
     "unfold_tooltip": "Unfold",
-    "fold_tooltip": "Fold"
+    "fold_tooltip": "Fold",
+    "context_coverage_tooltip": "Run {side}: {inContext} of the {total} essential ground truth facts were in the retrieved chunks, whatever the answer made of them",
+    "context_coverage": {
+      "complete": "Info retrieved",
+      "partial": "Partial info {inContext}/{total}",
+      "missing": "Info not in context"
+    }
   },
   "run-export": {
     "title": "Export the run",
@@ -352,7 +367,9 @@
       "inconsistent": "Inconsistent",
       "not_evaluable": "Cannot be judged"
     },
-    "justification": "Justification"
+    "justification": "Justification",
+    "in_context_tooltip": "The judge found this fact in the chunks retrieved and given to the answering LLM",
+    "not_in_context_tooltip": "The judge did not find this fact in the retrieved chunks: the answer could not rely on it. It is missing from the corpus or was not found by the retrieval."
   },
   "settings-diff": {
     "title": "Settings comparison",

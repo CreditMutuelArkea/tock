@@ -91,7 +91,17 @@
           }
           <span class="judge-prompt-version">{{ 'quality.dataset-judge.prompt_version' | transloco: { version: judged.judgement.promptVersion } }}</span>
         </div>
-        @if (probableCauseCounts(judged).length) {
+        @if (contextCoverageSummary(judged).length) {
+        <div
+          class="font-size-xsmall text-muted mt-1"
+          [nbTooltip]="'quality.dataset-detail.context_coverage_summary_tooltip' | transloco"
+        >
+          {{ 'quality.dataset-detail.context_coverage_summary_label' | transloco }}
+          @for (entry of contextCoverageSummary(judged); track entry.coverage; let last = $last) {
+          <span [class]="'text-' + coverageStatus[entry.coverage]">{{ 'quality.dataset-detail.context_coverage.' + entry.coverage | transloco: { count: entry.count } }}</span>@if (!last) { · }
+          }
+        </div>
+        } @if (probableCauseCounts(judged).length) {
         <div class="font-size-xsmall text-muted mt-1">
           {{ 'quality.dataset-judge.probable_causes_label' | transloco }}
           @for (entry of probableCauseCounts(judged); track entry.cause; let last = $last) {
@@ -262,7 +272,17 @@
           }
           <span class="judge-prompt-version">{{ 'quality.dataset-judge.prompt_version' | transloco: { version: judged.judgement.promptVersion } }}</span>
         </div>
-        @if (probableCauseCounts(judged).length) {
+        @if (contextCoverageSummary(judged).length) {
+        <div
+          class="font-size-xsmall text-muted mt-1"
+          [nbTooltip]="'quality.dataset-detail.context_coverage_summary_tooltip' | transloco"
+        >
+          {{ 'quality.dataset-detail.context_coverage_summary_label' | transloco }}
+          @for (entry of contextCoverageSummary(judged); track entry.coverage; let last = $last) {
+          <span [class]="'text-' + coverageStatus[entry.coverage]">{{ 'quality.dataset-detail.context_coverage.' + entry.coverage | transloco: { count: entry.count } }}</span>@if (!last) { · }
+          }
+        </div>
+        } @if (probableCauseCounts(judged).length) {
         <div class="font-size-xsmall text-muted mt-1">
           {{ 'quality.dataset-judge.probable_causes_label' | transloco }}
           @for (entry of probableCauseCounts(judged); track entry.cause; let last = $last) {
@@ -375,6 +395,17 @@
       (click)="judgeFilters.toReview = !judgeFilters.toReview"
     >
       ⚑ {{ 'quality.dataset-detail.judge_to_review_button' | transloco }}
+    </button>
+    <button
+      nbButton
+      size="tiny"
+      [status]="judgeFilters.notRetrieved ? 'danger' : 'basic'"
+      [ghost]="!judgeFilters.notRetrieved"
+      shape="round"
+      [nbTooltip]="'quality.dataset-detail.judge_not_retrieved_filter_tooltip' | transloco"
+      (click)="judgeFilters.notRetrieved = !judgeFilters.notRetrieved"
+    >
+      {{ 'quality.dataset-detail.judge_not_retrieved_button' | transloco }}
     </button>
     <button
       nbButton

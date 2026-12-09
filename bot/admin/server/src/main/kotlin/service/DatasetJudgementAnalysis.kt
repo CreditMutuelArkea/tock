@@ -225,6 +225,22 @@ internal fun JudgeOutput.answerGrounding(): AnswerGrounding {
 }
 
 /**
+ * How many essential facts of the ground truth the retrieved documents contain, whatever the answer made of them:
+ * tells whether the information expected by the dataset reached the answering LLM. Null without an essential fact
+ * (no ground truth, or nothing the judge could extract from it).
+ */
+internal data class ContextCoverage(
+    val essentialFacts: Int,
+    val essentialFactsInContext: Int,
+)
+
+internal fun JudgeOutput.contextCoverage(): ContextCoverage? {
+    val essentialFacts = groundTruthFacts.filter { it.importance == JudgeFactImportance.ESSENTIAL }
+    if (essentialFacts.isEmpty()) return null
+    return ContextCoverage(essentialFacts = essentialFacts.size, essentialFactsInContext = essentialFacts.count { it.inContext })
+}
+
+/**
  * True when the answer addresses some sub-questions of the user question but not all of them.
  * An answer addressing none is not incomplete: it does not answer, which the verdict already tells.
  */

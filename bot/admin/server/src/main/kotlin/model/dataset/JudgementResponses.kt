@@ -67,6 +67,10 @@ data class DatasetQuestionJudgementDTO(
     val answerFacts: Int? = null,
     /** Facts of the answer supported by the retrieved documents; null if not judged. */
     val groundedFacts: Int? = null,
+    /** Essential facts of the ground truth listed by the judge; null without ground truth or if not judged. */
+    val essentialFacts: Int? = null,
+    /** Essential facts of the ground truth found in the retrieved documents, whatever the answer made of them. */
+    val essentialFactsInContext: Int? = null,
     /** The answer leaves a sub-question of the user question unaddressed. */
     val incompleteAnswer: Boolean = false,
     val unsupportedExtraFacts: Boolean,

@@ -64,6 +64,9 @@ const RUN_EXPORT_GUIDE: Record<string, string> = {
     'verdict: FAITHFUL, PARTIALLY_FAITHFUL, NOT_FAITHFUL or NOT_EVALUABLE (always NOT_EVALUABLE without ground truth: groundTruthMissing). ' +
     'probableCause: step of the chain that most likely explains a wrong answer (SCOPE, CONDENSATION, RETRIEVAL, GENERATION), derived from the judge output. ' +
     'grounding: facts of the answer supported by the context (groundedFacts) out of the facts it states (answerFacts). ' +
+    'contextCoverage: essential facts of the ground truth found in the context (essentialFactsInContext) out of all of them (essentialFacts), ' +
+    'whatever the answer made of them: tells whether the expected information was retrieved at all. ' +
+    'A fact absent from the context is either missing from the corpus or missed by the retrieval: the judge cannot tell which. ' +
     'groundTruthFacts: facts of the ground truth with their importance, status in the answer (stated, omitted, contradicted) and presence in the context. ' +
     'extraFactsInAnswer: facts of the answer absent from the ground truth. statusCheck: consistency of the answer status. ' +
     'condensationCheck: quality of the condensed question.',
@@ -340,6 +343,10 @@ function exportJudgement(judgement: DatasetQuestionJudgement): Record<string, un
       incompleteAnswer: !!judgement.incompleteAnswer
     },
     grounding: judgement.answerFacts != null ? { answerFacts: judgement.answerFacts, groundedFacts: judgement.groundedFacts } : null,
+    contextCoverage:
+      judgement.essentialFacts != null
+        ? { essentialFacts: judgement.essentialFacts, essentialFactsInContext: judgement.essentialFactsInContext }
+        : null,
     justification: output?.justification ?? null,
     conclusions: output?.conclusions ?? null,
     subQuestions: output?.subQuestions ?? [],
