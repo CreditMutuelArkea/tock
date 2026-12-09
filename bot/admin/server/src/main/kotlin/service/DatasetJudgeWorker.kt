@@ -56,7 +56,7 @@ private const val DEFAULT_DATASET_JUDGE_INACTIVITY_TIMEOUT_MINUTES = 15L
 
 /** Interrupted evaluations are looked for at most this often, not on every poll. */
 private val INACTIVE_JUDGEMENT_CHECK_INTERVAL: Duration = Duration.ofMinutes(1)
-internal const val INTERRUPTED_JUDGEMENT_ERROR = "The evaluation was interrupted (no progress for too long, e.g. after an admin restart)."
+internal const val INTERRUPTED_JUDGEMENT_ERROR = "The judgement was interrupted (no progress for too long, e.g. after an admin restart)."
 
 /** The model and observability settings an evaluation runs with. */
 data class DatasetJudgeSettings(

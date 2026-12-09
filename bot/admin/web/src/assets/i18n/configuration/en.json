@@ -46,7 +46,7 @@
     "useDedicatedModel": "Use a dedicated model",
     "copyAnsweringSetting": "Copy the answering model settings",
     "copyAnsweringSettingTooltip": "Replace the settings below with those of the question answering model of the bot, to adjust them (reasoning effort, temperature...)",
-    "selfEvaluationWarning": "A judge using the same model as the bot reviews its own answers: this self-evaluation bias can make it lenient. Prefer a distinct model when one is available.",
+    "selfEvaluationWarning": "A judge using the same model as the bot reviews its own answers, which can make it lenient. Prefer a distinct model when one is available.",
     "promptTitle": "Judge prompt",
     "currentVersion": "Current version: v{{version}}",
     "variablesLabel": "Available variables:",

@@ -32,7 +32,7 @@ type ExportedDocument = { title: string | null; url: string | null; content: str
 /** Meaning of the export fields, written once so that a reader (human or LLM) needs no other documentation. */
 const RUN_EXPORT_GUIDE: Record<string, string> = {
   purpose:
-    'Result of one execution (run) of a dataset of questions against a RAG bot, with the evaluation of an LLM judge. ' +
+    'Result of one execution (run) of a dataset of questions against a RAG bot, with the judgement of an LLM judge. ' +
     'Meant to analyze the answers and tune the condensing and answering prompts.',
   ragChain:
     'For each question: 1) the condensing LLM rewrites the question into a self-contained one with keywords (condensation); ' +
@@ -60,7 +60,7 @@ const RUN_EXPORT_GUIDE: Record<string, string> = {
     'usedInResponse, reason and sentences are reported by the answering LLM itself. ' +
     'truncated: the chunk was shortened before being given to the LLM.',
   'entries[].judge':
-    'Evaluation of the answer by the LLM judge (its prompt version and model are in judge). state: COMPLETED, SKIPPED (skipReason), FAILED (error) or PENDING. ' +
+    'Judgement of the answer by the LLM judge (its prompt version and model are in judge). state: COMPLETED, SKIPPED (skipReason), FAILED (error) or PENDING. ' +
     'verdict: FAITHFUL, PARTIALLY_FAITHFUL, NOT_FAITHFUL or NOT_EVALUABLE (always NOT_EVALUABLE without ground truth: groundTruthMissing). ' +
     'probableCause: step of the chain that most likely explains a wrong answer (SCOPE, CONDENSATION, RETRIEVAL, GENERATION), derived from the judge output. ' +
     'grounding: facts of the answer supported by the context (groundedFacts) out of the facts it states (answerFacts). ' +

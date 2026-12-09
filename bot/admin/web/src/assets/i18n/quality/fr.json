@@ -87,30 +87,30 @@
     "found_not_found_column": "Trouvé / non trouvé",
     "found_not_found_tooltip": "Réponses RAG trouvées dans le contexte / non trouvées. Pourcentage de non trouvé calculé sur le total des questions, échecs compris.",
     "found_not_found_detail_tooltip": "Trouvé dans le contexte / non trouvé dans le contexte",
-    "judge_column": "Évaluation du juge",
-    "judge_column_tooltip": "Évaluation des réponses RAG par le juge LLM (expérimental)",
+    "judge_column": "Avis du juge",
+    "judge_column_tooltip": "Jugement des réponses RAG par le juge LLM (expérimental)",
     "judge_available_after_run": "Disponible à la fin du run",
-    "judge_running": "Évaluation en cours · {{count}} / {{total}}",
-    "judge_cancel_tooltip": "Annuler l'évaluation",
-    "judge_open_detail_tooltip": "Voir le détail de l'évaluation",
+    "judge_running": "Jugement en cours · {{count}} / {{total}}",
+    "judge_cancel_tooltip": "Annuler le jugement",
+    "judge_open_detail_tooltip": "Voir le détail du jugement",
     "judge_flags_tooltip": "À vérifier : {{groundTruth}} vérité(s) terrain à revoir · {{unsupported}} réponse(s) avec des faits non appuyés · {{status}} statut(s) incohérent(s)",
-    "judge_not_judged": "{{count}} non évaluée(s)",
-    "judge_not_judged_tooltip": "Questions écartées (erreur, réponse non RAG, dialogue purgé) ou en échec d'évaluation",
+    "judge_not_judged": "{{count}} non jugée(s)",
+    "judge_not_judged_tooltip": "Questions écartées (erreur, réponse non RAG, dialogue purgé) ou en échec de jugement",
     "judge_prompt_version": "prompt v{{version}}",
-    "judge_outdated_prompt_tooltip": "Évaluation faite avec une ancienne version du prompt du juge (version courante : v{{current}})",
-    "judge_rerun_tooltip": "Évaluer à nouveau ce run",
-    "judge_failed": "Évaluation en échec",
-    "judge_run_tooltip": "Évaluer les réponses de ce run avec le juge LLM",
+    "judge_outdated_prompt_tooltip": "Jugement fait avec une ancienne version du prompt du juge (version courante : v{{current}})",
+    "judge_rerun_tooltip": "Juger à nouveau ce run",
+    "judge_failed": "Jugement en échec",
+    "judge_run_tooltip": "Juger les réponses de ce run avec le juge LLM",
     "judge_not_configured_tooltip": "Le juge n'est pas configuré : enregistrez ses paramètres dans IA générative > Juge des jeux de données",
-    "judge_run_button": "Évaluer le run",
-    "judge_rerun_button": "Relancer l'évaluation",
-    "judge_dialog_title": "Évaluer le run avec le juge LLM",
-    "judge_dialog_message": "{{count}} question(s) seront évaluées avec le modèle {{model}} et le prompt v{{version}}.\nEnviron {{tokens}} tokens en entrée au total.",
+    "judge_run_button": "Juger le run",
+    "judge_rerun_button": "Relancer le jugement",
+    "judge_dialog_title": "Juger le run avec le juge LLM",
+    "judge_dialog_message": "{{count}} question(s) seront jugées avec le modèle {{model}} et le prompt v{{version}}.\nEnviron {{tokens}} tokens en entrée au total.",
     "judge_dialog_skipped": "{{count}} écartée(s) : {{reason}}",
-    "judge_dialog_confirm": "Lancer l'évaluation",
-    "judge_cancel_dialog_title": "Annuler l'évaluation",
-    "judge_cancel_dialog_message": "Les questions déjà évaluées sont conservées ; les autres ne seront pas évaluées.",
-    "judge_cancel_dialog_confirm": "Annuler l'évaluation"
+    "judge_dialog_confirm": "Lancer le jugement",
+    "judge_cancel_dialog_title": "Annuler le jugement",
+    "judge_cancel_dialog_message": "Les questions déjà jugées sont conservées ; les autres ne seront pas jugées.",
+    "judge_cancel_dialog_confirm": "Annuler le jugement"
   },
   "dataset-create": {
     "title_edit": "Modifier le jeu de données",
@@ -279,7 +279,7 @@
   },
   "dataset-judge": {
     "judge_label": "Juge",
-    "pending": "En attente d'évaluation",
+    "pending": "En attente de jugement",
     "probable_cause": "Cause probable : {{cause}}",
     "probable_causes_label": "Causes probables :",
     "prompt_version": "prompt v{{version}}",
@@ -288,7 +288,7 @@
       "FAITHFUL": "Fidèle",
       "PARTIALLY_FAITHFUL": "Partiellement fidèle",
       "NOT_FAITHFUL": "Non fidèle",
-      "NOT_EVALUABLE": "Non évaluable",
+      "NOT_EVALUABLE": "Non jugeable",
       "NO_GROUND_TRUTH": "Sans référence"
     },
     "causes": {
@@ -302,11 +302,11 @@
       "TECHNICAL_ERROR": "erreur technique du RAG",
       "NOT_RAG": "réponse non RAG",
       "DIALOG_PURGED": "dialogue purgé",
-      "CANCELLED": "évaluation annulée"
+      "CANCELLED": "jugement annulé"
     },
     "question_states": {
       "PENDING": "En attente",
-      "COMPLETED": "Évaluée",
+      "COMPLETED": "Jugée",
       "SKIPPED": "Écartée",
       "FAILED": "Échec"
     },
@@ -327,7 +327,7 @@
     },
     "in_context": "dans le contexte",
     "not_in_context": "absent du contexte",
-    "no_fact": "Aucun fait (vérité terrain absente ou non évaluable)",
+    "no_fact": "Aucun fait (vérité terrain absente ou non jugeable)",
     "answer_facts": "Faits de la réponse (sans vérité terrain)",
     "no_answer_fact": "Aucun fait dans la réponse",
     "unaddressed_sub_questions": "Parties de la question laissées sans réponse",
@@ -350,7 +350,7 @@
     "status_results": {
       "consistent": "Cohérent",
       "inconsistent": "Incohérent",
-      "not_evaluable": "Non évaluable"
+      "not_evaluable": "Non jugeable"
     },
     "justification": "Justification"
   },

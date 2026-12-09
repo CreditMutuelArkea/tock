@@ -87,19 +87,19 @@
     "found_not_found_column": "Found / not found",
     "found_not_found_tooltip": "RAG answers found in context / not found. Not found percentage computed on all the questions, failures included.",
     "found_not_found_detail_tooltip": "Found in context / not found in context",
-    "judge_column": "Judge evaluation",
-    "judge_column_tooltip": "Evaluation of the RAG answers by the LLM judge (experimental)",
+    "judge_column": "Judge assessment",
+    "judge_column_tooltip": "Judgement of the RAG answers by the LLM judge (experimental)",
     "judge_available_after_run": "Available when the run ends",
-    "judge_running": "Evaluation running · {{count}} / {{total}}",
-    "judge_cancel_tooltip": "Cancel the evaluation",
-    "judge_open_detail_tooltip": "See the evaluation detail",
+    "judge_running": "Judgement running · {{count}} / {{total}}",
+    "judge_cancel_tooltip": "Cancel the judgement",
+    "judge_open_detail_tooltip": "See the judgement detail",
     "judge_flags_tooltip": "To check: {{groundTruth}} ground truth(s) to review · {{unsupported}} answer(s) with unsupported facts · {{status}} inconsistent status(es)",
     "judge_not_judged": "{{count}} not judged",
     "judge_not_judged_tooltip": "Questions skipped (error, non-RAG answer, purged dialog) or whose judgement failed",
     "judge_prompt_version": "prompt v{{version}}",
-    "judge_outdated_prompt_tooltip": "Evaluated with a previous version of the judge prompt (current version: v{{current}})",
+    "judge_outdated_prompt_tooltip": "Judged with a previous version of the judge prompt (current version: v{{current}})",
     "judge_rerun_tooltip": "Judge this run again",
-    "judge_failed": "Evaluation failed",
+    "judge_failed": "Judgement failed",
     "judge_run_tooltip": "Judge the answers of this run with the LLM judge",
     "judge_not_configured_tooltip": "The judge is not configured: save its settings in Gen AI > Dataset judge settings",
     "judge_run_button": "Judge the run",
@@ -107,10 +107,10 @@
     "judge_dialog_title": "Judge the run with the LLM judge",
     "judge_dialog_message": "{{count}} question(s) will be judged with the {{model}} model and the prompt v{{version}}.\nAbout {{tokens}} input tokens in total.",
     "judge_dialog_skipped": "{{count}} skipped: {{reason}}",
-    "judge_dialog_confirm": "Start the evaluation",
-    "judge_cancel_dialog_title": "Cancel the evaluation",
+    "judge_dialog_confirm": "Start the judgement",
+    "judge_cancel_dialog_title": "Cancel the judgement",
     "judge_cancel_dialog_message": "Questions already judged are kept; the others will not be judged.",
-    "judge_cancel_dialog_confirm": "Cancel the evaluation"
+    "judge_cancel_dialog_confirm": "Cancel the judgement"
   },
   "dataset-create": {
     "title_edit": "Edit dataset",
@@ -279,7 +279,7 @@
   },
   "dataset-judge": {
     "judge_label": "Judge",
-    "pending": "Waiting for evaluation",
+    "pending": "Waiting for judgement",
     "probable_cause": "Probable cause: {{cause}}",
     "probable_causes_label": "Probable causes:",
     "prompt_version": "prompt v{{version}}",
@@ -288,7 +288,7 @@
       "FAITHFUL": "Faithful",
       "PARTIALLY_FAITHFUL": "Partially faithful",
       "NOT_FAITHFUL": "Not faithful",
-      "NOT_EVALUABLE": "Not evaluable",
+      "NOT_EVALUABLE": "Cannot be judged",
       "NO_GROUND_TRUTH": "No reference"
     },
     "causes": {
@@ -302,7 +302,7 @@
       "TECHNICAL_ERROR": "RAG technical error",
       "NOT_RAG": "non-RAG answer",
       "DIALOG_PURGED": "purged dialog",
-      "CANCELLED": "evaluation cancelled"
+      "CANCELLED": "judgement cancelled"
     },
     "question_states": {
       "PENDING": "Pending",
@@ -327,7 +327,7 @@
     },
     "in_context": "in the context",
     "not_in_context": "not in the context",
-    "no_fact": "No fact (ground truth missing or not evaluable)",
+    "no_fact": "No fact (ground truth missing or cannot be judged)",
     "answer_facts": "Facts of the answer (no ground truth)",
     "no_answer_fact": "No fact in the answer",
     "unaddressed_sub_questions": "Parts of the question left unaddressed by the answer",
@@ -350,7 +350,7 @@
     "status_results": {
       "consistent": "Consistent",
       "inconsistent": "Inconsistent",
-      "not_evaluable": "Not evaluable"
+      "not_evaluable": "Cannot be judged"
     },
     "justification": "Justification"
   },
