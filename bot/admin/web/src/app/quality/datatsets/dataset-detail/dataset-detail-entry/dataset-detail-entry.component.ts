@@ -1,10 +1,12 @@
 import { Component, inject, Input, OnChanges, SimpleChanges } from '@angular/core';
 import {
+  ContextDiffResult,
   DatasetQuestion,
   DatasetQuestionJudgement,
   DatasetRunAction,
   DatasetRunActionState,
   DatasetRunActionDisplayState,
+  SourceContextNote,
   SourcesDiffResult,
   SourceInfos
 } from '../../models';
@@ -21,6 +23,11 @@ import { markedParser } from '../../../../shared/utils/markup.utils';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { EventType } from '../../../../core/model/configuration';
 import { TranslocoService } from '@jsverse/transloco';
+
+interface RetrievedContext {
+  documents: { content?: string; metadata?: SourceInfos['metadata'] }[];
+  usageByChunk: Map<string, { reason?: string | null }>;
+}
 
 @Component({
     selector: 'tock-dataset-detail-entry',
@@ -80,6 +87,19 @@ export class DatasetDetailEntryComponent implements OnChanges {
   // Computed once per ngOnChanges — null when no comparison or sources are not RAG
   sourceDiff: SourcesDiffResult | null = null;
 
+  /** Chunks retrieved by one run only (null without comparison or retrieval debug data). */
+  contextDiff: ContextDiffResult | null = null;
+  private _sourceNotes = new Map<SourceInfos, SourceContextNote>();
+
+  /** True when the header shows the indicators of a run. */
+  get hasRunPills(): boolean {
+    return (
+      !!this.currentAnswerStatus ||
+      !!this.currentJudgement?.verdict ||
+      (!!this.comparisonAction && (!!this.comparisonAnswerStatus || !!this.comparisonJudgement?.verdict))
+    );
+  }
+
   actionTypeTransition: string | null = null;
 
   // Display state derived from action state + action nullability
@@ -120,6 +140,8 @@ export class DatasetDetailEntryComponent implements OnChanges {
     // Compute source diff synchronously — exposed as a property so the template
     // never triggers recalculation on its own during change detection cycles.
     this.sourceDiff = this._computeSourceDiff();
+
+    this.contextDiff = this._computeContextDiff();
 
     const [currentOrdered, comparisonOrdered] = this._computeSourceOrder();
     this.currentFootnotesOrdered = currentOrdered;
@@ -173,6 +195,20 @@ export class DatasetDetailEntryComponent implements OnChanges {
 
   showSourceDetail(source: SourceInfos): void {
     source._detail = !source._detail;
+  }
+
+  sourceNote(source: SourceInfos): SourceContextNote | null {
+    return this._sourceNotes.get(source) ?? null;
+  }
+
+  contextDiffTooltip(context: ContextDiffResult): string {
+    const tooltip = this.transloco.translate('quality.dataset-detail-entry.context_diff_tooltip', {
+      added: context.added,
+      removed: context.removed
+    });
+    return context.approximate
+      ? `${tooltip} ${this.transloco.translate('quality.dataset-detail-entry.context_diff_approximate_tooltip')}`
+      : tooltip;
   }
 
   // ── Action type label ─────────────────────────────────────────────────────
@@ -298,6 +334,60 @@ export class DatasetDetailEntryComponent implements OnChanges {
     }
 
     return { added, modified, removed };
+  }
+
+  /**
+   * Compares the chunks retrieved for both runs (the context given to the answering LLM, after the compressor),
+   * independently of the sources the answers cite, and explains each source cited by one run only:
+   * absent from the context of the other run, or retrieved there but dismissed by its answering LLM.
+   * Chunks are matched by id within one indexing session, by document title and chunk index across sessions.
+   */
+  private _computeContextDiff(): ContextDiffResult | null {
+    this._sourceNotes = new Map();
+    const contextA = this._retrievedContext(this.currentAction);
+    const contextB = this._retrievedContext(this.comparisonAction);
+    if (!this.comparisonAction || !contextA || !contextB) return null;
+
+    const sessions = new Set(
+      [...contextA.documents, ...contextB.documents].map((document) => document.metadata?.index_session_id).filter(Boolean)
+    );
+    const approximate = sessions.size > 1;
+    const keyOf = (metadata: SourceInfos['metadata']): string | null => {
+      if (!metadata?.chunk) return null;
+      return approximate ? `${metadata.title}#${metadata.chunk}` : `${metadata.id}:${metadata.chunk}`;
+    };
+    const index = (context: RetrievedContext) =>
+      new Map(context.documents.map((document) => [keyOf(document.metadata), document] as const).filter(([key]) => key !== null));
+    const documentsA = index(contextA);
+    const documentsB = index(contextB);
+
+    const note = (source: SourceInfos, otherDocuments: Map<string, any>, otherContext: RetrievedContext, side: 'A' | 'B') => {
+      const key = keyOf(source.metadata);
+      if (!key) return;
+      const document = otherDocuments.get(key);
+      if (!document) {
+        this._sourceNotes.set(source, { key: 'source_not_in_other_context', side, reason: null });
+        return;
+      }
+      const usage = otherContext.usageByChunk.get(`${document.metadata?.id}:${document.metadata?.chunk}`);
+      this._sourceNotes.set(source, { key: 'source_dismissed_in_other', side, reason: usage?.reason ?? null });
+    };
+    this.sourceDiff?.added.forEach((source) => note(source, documentsB, contextB, 'B'));
+    this.sourceDiff?.removed.forEach((source) => note(source, documentsA, contextA, 'A'));
+
+    const added = [...documentsA.keys()].filter((key) => !documentsB.has(key)).length;
+    const removed = [...documentsB.keys()].filter((key) => !documentsA.has(key)).length;
+    return added || removed ? { added, removed, approximate } : null;
+  }
+
+  /** The chunks given to the answering LLM of a RAG answer, and what it reported about their use. */
+  private _retrievedContext(runAction: DatasetRunAction | null): RetrievedContext | null {
+    const debug = runAction?.action?.metadata?.isGenAiRagAnswer ? runAction.action.ragDebug : null;
+    if (!debug?.documents) return null;
+    return {
+      documents: debug.documents,
+      usageByChunk: new Map((debug.answer?.context_usage ?? []).map((usage: any) => [usage.chunk, usage]))
+    };
   }
 
   private _computeActionTypeTransition(): string | null {

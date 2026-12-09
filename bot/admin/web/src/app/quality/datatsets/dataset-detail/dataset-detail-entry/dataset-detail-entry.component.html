@@ -1,11 +1,14 @@
 <nb-card [ngClass]="{'mb-4':!folded,'mb-1':folded,}">
   <nb-card-body class="p-0">
     <div
-      class="p-3 pointer"
+      class="pointer"
       [class.border-bottom]="!folded"
       (click)="toggleFolded()"
     >
-      <div class="d-flex gap-1 align-items-center">
+      <div
+        class="d-flex gap-1 align-items-center p-3"
+        [class.pb-2]="hasRunPills"
+      >
         <div class="flex-grow-1 min-width-0">
           <div
             class="font-weight-bold pointer"
@@ -28,17 +31,8 @@
           }
         </div>
 
-        <div class="d-flex flex-column align-items-end gap-05">
-          <ng-container
-            *ngTemplateOutlet="runPills; context: { side: 'A', status: currentAnswerStatus, judgement: currentJudgement }"
-          ></ng-container>
-          @if (comparisonAction) {
-          <ng-container
-            *ngTemplateOutlet="runPills; context: { side: 'B', status: comparisonAnswerStatus, judgement: comparisonJudgement }"
-          ></ng-container>
-          }
-          <!-- Differences between the runs, on their own line under the indicators of each run -->
-          <div class="run-diff-tags d-flex flex-wrap justify-content-end gap-05">
+        <!-- Differences between runs A and B -->
+        <div class="run-diff-tags d-flex flex-wrap justify-content-end gap-05">
           @if (questionDiverges) {
           <span
             class="tag text-nowrap changed"
@@ -46,7 +40,19 @@
           >
             <i class="bi bi-pencil-fill"></i> {{ 'quality.dataset-detail-entry.question_edited_label' | transloco }}
           </span>
-          } @if (sourceDiff) { @if (sourceDiff; as sourcesDiff) { @if (sourcesDiff.added.length) {
+          } @if (contextDiff; as context) {
+          <span
+            class="tag text-nowrap changed"
+            [nbTooltip]="contextDiffTooltip(context)"
+          >
+            @if (context.approximate) {
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            } @else {
+            <i class="bi bi-search"></i>
+            }
+            {{ 'quality.dataset-detail-entry.context_diff_label' | transloco: { added: context.added, removed: context.removed } }}
+          </span>
+          } @if (sourceDiff; as sourcesDiff) { @if (sourcesDiff.added.length) {
           <span
             class="tag text-nowrap added"
             [nbTooltip]="'quality.dataset-detail-entry.added_sources_tooltip' | transloco: { count: sourcesDiff.added.length }"
@@ -70,7 +76,7 @@
             <i class="bi bi-file-earmark-fill"></i>
             {{ 'quality.dataset-detail-entry.removed_sources_label' | transloco: { count: sourcesDiff.removed.length } }}
           </span>
-          } } } @if (actionTypeTransition) {
+          } } @if (actionTypeTransition) {
           <span
             class="tag text-nowrap changed"
             [nbTooltip]="
@@ -80,7 +86,6 @@
             {{ actionTypeTransition }}
           </span>
           }
-          </div>
         </div>
 
         <button
@@ -104,6 +109,28 @@
           }
         </button>
       </div>
+
+      <!-- Indicators of each run, above its column of the unfolded card -->
+      @if (hasRunPills) {
+      <div
+        class="pb-3"
+        [class.comparison]="comparisonAction"
+      >
+        <div class="px-3">
+          <ng-container
+            *ngTemplateOutlet="runPills; context: { side: 'A', status: currentAnswerStatus, judgement: currentJudgement }"
+          ></ng-container>
+        </div>
+        @if (comparisonAction) {
+        <div class="separator separator--header"></div>
+        <div class="px-3">
+          <ng-container
+            *ngTemplateOutlet="runPills; context: { side: 'B', status: comparisonAnswerStatus, judgement: comparisonJudgement }"
+          ></ng-container>
+        </div>
+        }
+      </div>
+      }
     </div>
 
     @if (loading && !folded) {
@@ -255,7 +282,11 @@
             >
               <i class="bi bi-file-earmark-fill"></i> {{ source.title }}
             </div>
-            @if (source._detail) {
+            @if (sourceNote(source); as note) {
+            <div class="source-note font-size-xsmall text-muted">
+              {{ 'quality.dataset-detail-entry.' + note.key | transloco: { side: note.side } }}@if (note.reason) {&nbsp;: « {{ note.reason }} »}
+            </div>
+            } @if (source._detail) {
             <div>
               <div class="mt-1 mx-2 font-size-small">
                 <div>
@@ -292,7 +323,11 @@
             >
               <i class="bi bi-file-earmark-fill"></i> {{ source.title }}
             </div>
-            @if (source._detail) {
+            @if (sourceNote(source); as note) {
+            <div class="source-note font-size-xsmall text-muted">
+              {{ 'quality.dataset-detail-entry.' + note.key | transloco: { side: note.side } }}@if (note.reason) {&nbsp;: « {{ note.reason }} »}
+            </div>
+            } @if (source._detail) {
             <div>
               <div class="mt-1 mx-2 font-size-small">
                 <div>

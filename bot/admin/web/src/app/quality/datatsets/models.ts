@@ -240,7 +240,29 @@ export interface SourceInfos {
   title: string;
   url?: string;
   content: string;
+  /** Metadata of the chunk behind the source (document id, chunk index "3/4", indexing session...). */
+  metadata?: { id?: string; chunk?: string; title?: string; index_session_id?: string };
   _detail?: boolean; // Front-only flag to indicate if the source is shown in detail view. Never sent to or expected from the backend.
+}
+
+/** Difference between the contexts retrieved for runs A and B: chunks given to the answering LLM of one run only. */
+export interface ContextDiffResult {
+  /** Chunks in the context of A only. */
+  added: number;
+  /** Chunks in the context of B only. */
+  removed: number;
+  /** The runs used different indexing sessions: chunks are matched by document title and chunk index. */
+  approximate: boolean;
+}
+
+/** Why a source cited by one run only is not cited by the other run. */
+export interface SourceContextNote {
+  /** Translation key, under quality.dataset-detail-entry. */
+  key: 'source_not_in_other_context' | 'source_dismissed_in_other';
+  /** The other run. */
+  side: 'A' | 'B';
+  /** Reason given by the answering LLM of the other run for not using the chunk. */
+  reason: string | null;
 }
 
 export interface SourcesDiffResult {
