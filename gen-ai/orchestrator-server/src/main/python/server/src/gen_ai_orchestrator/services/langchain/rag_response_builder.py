@@ -134,7 +134,7 @@ def build_footnotes(
 
     return [
         Footnote(
-            identifier=doc.metadata['id'],
+            identifier=doc.metadata.get('source_id') or doc.metadata['id'],
             title=doc.metadata['title'],
             url=doc.metadata['source'] or None,
             content=get_source_content(doc),

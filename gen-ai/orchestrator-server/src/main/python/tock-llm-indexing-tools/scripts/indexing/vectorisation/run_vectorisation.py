@@ -75,18 +75,22 @@ csv.field_size_limit(sys.maxsize)
 def generate_ids_for_each_chunks(
     splitted_docs: List[Document],
 ) -> List[Document]:
-    """Add chunk id ('n/N') to the documents' metadata using Pandas."""
-    metadata = [doc.metadata for doc in splitted_docs]
-    df_metadata = pd.DataFrame(metadata)
-    df_metadata['total_chunks'] = df_metadata.groupby('id')['id'].transform('count')
-    df_metadata['chunk_id'] = df_metadata.groupby('id').cumcount() + 1
-    df_metadata['chunk'] = (
-        df_metadata['chunk_id'].astype(str)
-        + '/'
-        + df_metadata['total_chunks'].astype(str)
-    )
-    for i, doc in enumerate(splitted_docs):
-        doc.metadata['chunk'] = df_metadata.loc[i, 'chunk']
+    """
+    Add chunk metadata to each chunk:
+    - 'chunk': position in the source document ('n/N')
+    - 'id': a unique id for the chunk
+    - 'source_id': the id of the source document the chunk was split from
+    """
+    counters: dict = {}
+    totals: dict = {}
+    for doc in splitted_docs:
+        source_id = doc.metadata['source_id']
+        totals[source_id] = totals.get(source_id, 0) + 1
+    for doc in splitted_docs:
+        source_id = doc.metadata['source_id']
+        counters[source_id] = counters.get(source_id, 0) + 1
+        doc.metadata['chunk'] = f"{counters[source_id]}/{totals[source_id]}"
+        doc.metadata['id'] = str(uuid4())
     return splitted_docs
 
 
@@ -282,9 +286,9 @@ def main():
         for doc, (_, row) in zip(docs, df_filtered_clone.iterrows()):
             doc.metadata['index_session_id'] = session_uuid
             doc.metadata['index_datetime'] = formatted_datetime
-            doc.metadata['id'] = str(
-                uuid4()
-            )  # An uuid for the doc (will be used by TOCK)
+            # An uuid for the source doc (will be used by TOCK).
+            # Each chunk gets its own unique 'id' after splitting.
+            doc.metadata['source_id'] = str(uuid4())
             # Add source metadata regardless of ignore_source
             doc.metadata['reference'] = row['source']
 
@@ -298,7 +302,7 @@ def main():
         for doc in splitted_docs:
             doc.page_content = f"```markdown\n{doc.page_content}\n```"
 
-        # Add chunk id ('n/N') metadata to each chunk
+        # Add chunk position ('n/N'), unique chunk 'id' and 'source_id' metadata
         splitted_docs = generate_ids_for_each_chunks(splitted_docs)
 
         if input_config.append_doc_title_and_chunk:

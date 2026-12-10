@@ -48,18 +48,20 @@ async def indexes(factory, prefix):
         for name in names:
             if not _is_allowed_index(name, prefix):
                 continue
-            id_mapping = (
+            properties = (
                 names[name]
                 .get('mappings', {})
                 .get('properties', {})
                 .get('metadata', {})
                 .get('properties', {})
-                .get('id', {})
             )
+            # Documents are identified by 'source_id' when the chunks carry one (each chunk then has its
+            # own unique 'id'), otherwise by 'id' (legacy indexes).
+            document_key = 'source_id' if 'source_id' in properties else 'id'
             id_field = (
-                'metadata.id'
-                if id_mapping.get('type') == 'keyword'
-                else 'metadata.id.keyword'
+                f'metadata.{document_key}'
+                if properties.get(document_key, {}).get('type') == 'keyword'
+                else f'metadata.{document_key}.keyword'
             )
             response = client.search(
                 index=name,

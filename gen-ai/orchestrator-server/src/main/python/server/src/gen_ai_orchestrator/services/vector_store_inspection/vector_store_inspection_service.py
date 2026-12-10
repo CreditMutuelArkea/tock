@@ -99,6 +99,14 @@ from gen_ai_orchestrator.services.langchain.rag_response_builder import (
 RRF_K = 60
 NEAR_EMPTY_LENGTH = 50
 
+# Document identifier: 'source_id' when the chunk was split from a source document (each chunk then has its
+# own unique 'id'), otherwise 'id' (legacy indexes, where 'id' is shared by all the chunks of a document).
+DOCUMENT_ID_SQL = "COALESCE(NULLIF(e.cmetadata->>'source_id', ''), e.cmetadata->>'id')"
+
+# Chunk identifier, same rule as get_chunk_identifier(): 'id:chunk'. 'id' alone is not enough, it can be shared
+# by all the chunks of a document (legacy formats).
+CHUNK_ID_SQL = "concat(e.cmetadata->>'id', ':', e.cmetadata->>'chunk')"
+
 CONTENT_SQL = """
 CASE
     WHEN COALESCE(e.cmetadata->>'title', '') <> ''
@@ -159,7 +167,9 @@ def _normalise_datetime(value: Optional[str]) -> str:
 
 
 def _document_id(document: Document) -> str:
-    return str(document.metadata.get('id') or '')
+    return str(
+        document.metadata.get('source_id') or document.metadata.get('id') or ''
+    )
 
 
 def _pg_factory(setting, index_name: str, embedding_function) -> PGVectorFactory:
@@ -236,7 +246,7 @@ async def get_indexes(
     )
     rows = await _fetch_all(
         factory.pool.async_engine,
-        text("""
+        text(f"""
             SELECT
                 c.name AS index_name,
                 COALESCE(
@@ -250,8 +260,8 @@ async def get_indexes(
                     substr(c.name, char_length(:prefix) + 1)
                 ) AS index_session_id,
                 COALESCE(MAX(e.cmetadata->>'index_datetime'), '') AS index_datetime,
-                COUNT(DISTINCT e.cmetadata->>'id')
-                    FILTER (WHERE e.cmetadata->>'id' IS NOT NULL) AS document_count,
+                COUNT(DISTINCT {DOCUMENT_ID_SQL})
+                    FILTER (WHERE {DOCUMENT_ID_SQL} IS NOT NULL) AS document_count,
                 COUNT(e.id) AS chunk_count
             FROM langchain_pg_collection c
             LEFT JOIN langchain_pg_embedding e ON e.collection_id = c.uuid
@@ -280,7 +290,7 @@ def _documents_page_statement() -> TextClause:
     return text(f"""
         WITH chunks AS (
             SELECT
-                e.cmetadata->>'id' AS document_id,
+                {DOCUMENT_ID_SQL} AS document_id,
                 COALESCE(e.cmetadata->>'title', '') AS title,
                 COALESCE(
                     NULLIF(e.cmetadata->>'source', ''),
@@ -292,7 +302,7 @@ def _documents_page_statement() -> TextClause:
             FROM langchain_pg_embedding e
             JOIN langchain_pg_collection c ON c.uuid = e.collection_id
             WHERE c.name = :index_name
-              AND e.cmetadata->>'id' IS NOT NULL
+              AND {DOCUMENT_ID_SQL} IS NOT NULL
         ), documents AS (
             SELECT
                 document_id,
@@ -344,7 +354,7 @@ def _stats_statement() -> TextClause:
     return text(f"""
         WITH chunks AS (
             SELECT
-                e.cmetadata->>'id' AS document_id,
+                {DOCUMENT_ID_SQL} AS document_id,
                 COALESCE(e.cmetadata->>'title', '') AS title,
                 COALESCE(
                     NULLIF(e.cmetadata->>'source', ''),
@@ -355,7 +365,7 @@ def _stats_statement() -> TextClause:
             FROM langchain_pg_embedding e
             JOIN langchain_pg_collection c ON c.uuid = e.collection_id
             WHERE c.name = :index_name
-              AND e.cmetadata->>'id' IS NOT NULL
+              AND {DOCUMENT_ID_SQL} IS NOT NULL
         ), documents AS (
             SELECT
                 document_id,
@@ -426,14 +436,14 @@ async def get_documents(
     document_ids = [row['document_id'] for row in page_rows]
     chunks_by_document: dict[str, list[InspectedChunk]] = {}
     if request.include_chunks and document_ids:
-        chunks_statement = text("""
+        chunks_statement = text(f"""
             SELECT e.id, e.document, e.cmetadata
             FROM langchain_pg_embedding e
             JOIN langchain_pg_collection c ON c.uuid = e.collection_id
             WHERE c.name = :index_name
-              AND e.cmetadata->>'id' IN :document_ids
+              AND {DOCUMENT_ID_SQL} IN :document_ids
             ORDER BY
-                e.cmetadata->>'id',
+                {DOCUMENT_ID_SQL},
                 CASE
                     WHEN e.cmetadata->>'chunk' ~ '^[0-9]+/'
                     THEN split_part(e.cmetadata->>'chunk', '/', 1)::int
@@ -545,12 +555,12 @@ async def _pinned_documents(
 ) -> dict[str, Document]:
     if not pinned_ids:
         return {}
-    statement = text("""
+    statement = text(f"""
         SELECT e.document, e.cmetadata
         FROM langchain_pg_embedding e
         JOIN langchain_pg_collection c ON c.uuid = e.collection_id
         WHERE c.name = :index_name
-          AND concat(e.cmetadata->>'id', ':', e.cmetadata->>'chunk') IN :chunk_ids
+          AND ({CHUNK_ID_SQL}) IN :chunk_ids
     """).bindparams(bindparam('chunk_ids', expanding=True))
     rows = await _fetch_all(
         factory.pool.async_engine,
@@ -591,12 +601,12 @@ async def _pinned_vector_metrics(
         WITH targets AS (
             SELECT
                 e.collection_id,
-                concat(e.cmetadata->>'id', ':', e.cmetadata->>'chunk') AS chunk_id,
+                ({CHUNK_ID_SQL}) AS chunk_id,
                 e.embedding <=> CAST(:embedding AS vector) AS distance
             FROM langchain_pg_embedding e
             JOIN langchain_pg_collection c ON c.uuid = e.collection_id
             WHERE c.name = :index_name
-              AND concat(e.cmetadata->>'id', ':', e.cmetadata->>'chunk') IN :chunk_ids
+              AND ({CHUNK_ID_SQL}) IN :chunk_ids
         )
         SELECT target.chunk_id, target.distance, {rank_sql} AS rank
         FROM targets target
@@ -647,14 +657,14 @@ async def _pinned_fts_metrics(
         ), targets AS (
             SELECT
                 e.collection_id,
-                concat(e.cmetadata->>'id', ':', e.cmetadata->>'chunk') AS chunk_id,
+                ({CHUNK_ID_SQL}) AS chunk_id,
                 ts_rank(e.fts_vector, q.ts_query) AS score
             FROM langchain_pg_embedding e
             JOIN langchain_pg_collection c ON c.uuid = e.collection_id
             CROSS JOIN q
             WHERE c.name = :index_name
               AND e.fts_vector @@ q.ts_query
-              AND concat(e.cmetadata->>'id', ':', e.cmetadata->>'chunk') IN :chunk_ids
+              AND ({CHUNK_ID_SQL}) IN :chunk_ids
         )
         SELECT target.chunk_id, target.score, {rank_sql} AS rank
         FROM targets target
