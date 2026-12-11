@@ -45,6 +45,46 @@
   @if (unfolded) {
   <div class="judgement-detail font-size-small">
     @if (judgement.output; as output) {
+    <!-- Parts of the user question, as split by the judge -->
+    @if (output.subQuestions?.length > 1 || unaddressedSubQuestions.length) {
+    <div class="section">
+      <div
+        class="section-title d-flex"
+        [class.text-warning]="unaddressedSubQuestions.length"
+      >
+        <span class="flex-grow-1">{{ 'quality.dataset-judge.sub_questions' | transloco }}</span>
+        <span class="sub-question-column">{{ 'quality.dataset-judge.sub_question_answer' | transloco }}</span>
+        @if (!judgement.groundTruthMissing) {
+        <span class="sub-question-column">{{ 'quality.dataset-judge.sub_question_ground_truth' | transloco }}</span>
+        }
+      </div>
+      @for (subQuestion of output.subQuestions; track $index) {
+      <div class="fact">
+        <span
+          class="flex-grow-1"
+          [class.text-warning]="!subQuestion.addressedByAnswer"
+          >{{ subQuestion.subQuestion }}</span
+        >
+        <span class="sub-question-column">
+          <nb-icon
+            [icon]="subQuestion.addressedByAnswer ? 'check-circle' : 'dash-circle'"
+            [ngClass]="subQuestion.addressedByAnswer ? 'text-success' : 'text-warning'"
+            [nbTooltip]="(subQuestion.addressedByAnswer ? 'quality.dataset-judge.addressed_by_answer' : 'quality.dataset-judge.not_addressed_by_answer') | transloco"
+          ></nb-icon>
+        </span>
+        @if (!judgement.groundTruthMissing) {
+        <span class="sub-question-column">
+          <nb-icon
+            [icon]="subQuestion.addressedByGroundTruth ? 'check-circle' : 'dash-circle'"
+            [ngClass]="subQuestion.addressedByGroundTruth ? 'text-success' : 'text-muted'"
+            [nbTooltip]="(subQuestion.addressedByGroundTruth ? 'quality.dataset-judge.addressed_by_ground_truth' : 'quality.dataset-judge.not_addressed_by_ground_truth') | transloco"
+          ></nb-icon>
+        </span>
+        }
+      </div>
+      }
+    </div>
+    }
     @if (judgement.groundTruthMissing) {
     <!-- Without ground truth, every fact of the answer is an extra fact: show them all with their grounding -->
     <div class="section">
@@ -103,18 +143,6 @@
       }
     </div>
     }
-    }
-
-    @if (unaddressedSubQuestions.length) {
-    <div class="section">
-      <div class="section-title text-warning">{{ 'quality.dataset-judge.unaddressed_sub_questions' | transloco }}</div>
-      @for (subQuestion of unaddressedSubQuestions; track $index) {
-      <div class="fact text-warning">
-        <nb-icon icon="dash-circle"></nb-icon>
-        {{ subQuestion.subQuestion }}
-      </div>
-      }
-    </div>
     }
 
     <!-- Condensation -->

@@ -16,7 +16,8 @@ import {
   answerGroundingStatus,
   contextCoverage,
   judgeVerdictLabelKey,
-  ragAnswerStatusLevel
+  ragAnswerStatusLevel,
+  subQuestionCoverage
 } from '../../judge-utils';
 import { DialogReport } from '../../../../shared/model/dialog-data';
 import { markedParser } from '../../../../shared/utils/markup.utils';
@@ -62,6 +63,7 @@ export class DatasetDetailEntryComponent implements OnChanges {
   readonly groundingStatus = answerGroundingStatus;
   readonly coverage = contextCoverage;
   readonly coverageStatus = CONTEXT_COVERAGE_STATUS;
+  readonly subQuestions = subQuestionCoverage;
   readonly answerStatusLevel = ragAnswerStatusLevel;
 
   /** Status of the RAG answer of each run (found_in_context, not_found_in_context...), null for a non RAG answer. */
@@ -199,6 +201,19 @@ export class DatasetDetailEntryComponent implements OnChanges {
 
   sourceNote(source: SourceInfos): SourceContextNote | null {
     return this._sourceNotes.get(source) ?? null;
+  }
+
+  /** The parts of the question the answer of a run leaves unaddressed. */
+  subQuestionsTooltip(judgement: DatasetQuestionJudgement): string {
+    const coverage = subQuestionCoverage(judgement);
+    const tooltip = this.transloco.translate('quality.dataset-detail-entry.sub_questions_tooltip', {
+      addressed: coverage?.addressed,
+      total: coverage?.total
+    });
+    const unaddressed = (judgement.output?.subQuestions ?? []).filter((subQuestion) => !subQuestion.addressedByAnswer);
+    if (!unaddressed.length) return tooltip;
+    const list = unaddressed.map((subQuestion) => `« ${subQuestion.subQuestion} »`).join(' ; ');
+    return `${tooltip} ${this.transloco.translate('quality.dataset-detail-entry.sub_questions_unaddressed', { list })}`;
   }
 
   contextDiffTooltip(context: ContextDiffResult): string {

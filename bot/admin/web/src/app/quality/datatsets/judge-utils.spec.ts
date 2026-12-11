@@ -19,6 +19,7 @@ import {
   answerGroundingStatus,
   contextCoverage,
   contextCoverageCounts,
+  subQuestionCoverage,
   isAnswerUngrounded,
   isJudgementActive,
   judgeFlagCount,
@@ -98,6 +99,20 @@ describe('judge utils', () => {
       partial: 0,
       missing: 2
     });
+  });
+
+  it('counts the parts of a question asking several things that the answer addresses', () => {
+    const parts = (...addressed: boolean[]) =>
+      ({
+        output: {
+          subQuestions: addressed.map((addressedByAnswer) => ({ subQuestion: 'q', addressedByGroundTruth: true, addressedByAnswer }))
+        }
+      } as DatasetQuestionJudgement);
+    expect(subQuestionCoverage(parts(true, true))).toEqual({ addressed: 2, total: 2, status: 'success' });
+    expect(subQuestionCoverage(parts(true, false, false))).toEqual({ addressed: 1, total: 3, status: 'warning' });
+    expect(subQuestionCoverage(parts(false, false))).toEqual({ addressed: 0, total: 2, status: 'danger' });
+    expect(subQuestionCoverage(parts(false))).toBeNull();
+    expect(subQuestionCoverage(null)).toBeNull();
   });
 
   it('colors the RAG answer statuses', () => {

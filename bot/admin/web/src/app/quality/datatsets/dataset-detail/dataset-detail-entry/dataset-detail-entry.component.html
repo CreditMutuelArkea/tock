@@ -375,7 +375,7 @@
   </nb-card-body>
 </nb-card>
 
-<!-- Summary of one run in the header: answer status, judge verdict, answer grounding, completeness. -->
+<!-- Summary of one run in the header: answer status, judge verdict, retrieval of the expected information, answer grounding, parts of the question addressed. -->
 <ng-template
   #runPills
   let-side="side"
@@ -432,12 +432,14 @@
     >
       <i class="bi bi-file-earmark-check"></i> {{ judgement.groundedFacts }}/{{ judgement.answerFacts }}
     </span>
-    } @if (judgement?.incompleteAnswer) {
+    } @if (subQuestions(judgement); as parts) {
     <span
-      class="verdict-pill verdict-pill--warning text-nowrap"
-      [nbTooltip]="'quality.dataset-detail-entry.incomplete_tooltip' | transloco"
+      class="verdict-pill text-nowrap"
+      [ngClass]="'verdict-pill--' + parts.status"
+      [nbTooltip]="subQuestionsTooltip(judgement)"
     >
-      {{ 'quality.dataset-detail-entry.incomplete_label' | transloco }}
+      <i class="bi bi-list-check"></i>
+      {{ 'quality.dataset-detail-entry.sub_questions_label' | transloco: { addressed: parts.addressed, total: parts.total } }}
     </span>
     }
   </span>

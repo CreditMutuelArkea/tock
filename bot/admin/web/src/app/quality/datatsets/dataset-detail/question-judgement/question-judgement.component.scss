@@ -121,3 +121,11 @@
   font-size: 0.75rem;
   white-space: pre-wrap;
 }
+
+// Columns of the sub-question checks, aligned on the right of the section
+.sub-question-column {
+  flex: 0 0 5.5rem;
+  text-align: center;
+  font-weight: normal;
+  font-size: 0.75rem;
+}

@@ -135,3 +135,20 @@ export function contextCoverageCounts(judgements: DatasetQuestionJudgement[]): R
   });
   return counts;
 }
+
+/** How many of the sub-questions of the user question the answer addresses, as split by the judge. */
+export interface SubQuestionCoverage {
+  addressed: number;
+  total: number;
+  /** Nebular status: every sub-question addressed, some of them, or none. */
+  status: 'success' | 'warning' | 'danger';
+}
+
+/** Coverage of a question asking several things; null for a single question, whose verdict already tells. */
+export function subQuestionCoverage(judgement: DatasetQuestionJudgement | null | undefined): SubQuestionCoverage | null {
+  const subQuestions = judgement?.output?.subQuestions ?? [];
+  if (subQuestions.length < 2) return null;
+  const addressed = subQuestions.filter((subQuestion) => subQuestion.addressedByAnswer).length;
+  const status = addressed === subQuestions.length ? 'success' : addressed > 0 ? 'warning' : 'danger';
+  return { addressed, total: subQuestions.length, status };
+}

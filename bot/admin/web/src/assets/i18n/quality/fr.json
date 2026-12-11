@@ -269,8 +269,6 @@
       "technical_error": "Erreur technique"
     },
     "grounding_tooltip": "{grounded} des {total} faits de la réponse sont appuyés par les documents retrouvés",
-    "incomplete_label": "Incomplète",
-    "incomplete_tooltip": "La réponse laisse une partie de la question sans réponse",
     "unfold_tooltip": "Déplier",
     "fold_tooltip": "Replier",
     "context_coverage_tooltip": "Run {side} : {inContext} des {total} faits essentiels de la vérité terrain figuraient dans les chunks remontés, quoi qu'en ait fait la réponse",
@@ -283,7 +281,10 @@
     "context_diff_tooltip": "Chunks remontés par la recherche (après compresseur) : {added} dans le contexte de A seulement, {removed} dans celui de B seulement. Mesure la stabilité de la recherche, indépendamment de ce que les réponses citent.",
     "context_diff_approximate_tooltip": "Les runs utilisent des sessions d'indexation différentes : les chunks sont rapprochés par titre de document et numéro de chunk, la comparaison est approximative.",
     "source_not_in_other_context": "Absente du contexte de {side}",
-    "source_dismissed_in_other": "Remontée en {side} mais écartée par le modèle"
+    "source_dismissed_in_other": "Remontée en {side} mais écartée par le modèle",
+    "sub_questions_label": "Question {addressed}/{total}",
+    "sub_questions_tooltip": "La question porte sur {total} points selon le juge ; la réponse en traite {addressed}.",
+    "sub_questions_unaddressed": "Sans réponse : {list}"
   },
   "run-export": {
     "title": "Exporter le run",
@@ -350,7 +351,6 @@
     "no_fact": "Aucun fait (vérité terrain absente ou non jugeable)",
     "answer_facts": "Faits de la réponse (sans vérité terrain)",
     "no_answer_fact": "Aucun fait dans la réponse",
-    "unaddressed_sub_questions": "Parties de la question laissées sans réponse",
     "unsupported_extra_facts": "Faits supplémentaires non appuyés par les documents",
     "condensation": "Condensation de la question",
     "condensation_fallback": "La condensation a échoué : la question brute a été utilisée pour la recherche.",
@@ -374,7 +374,14 @@
     },
     "justification": "Justification",
     "in_context_tooltip": "Le juge a trouvé ce fait dans les chunks remontés et transmis au LLM de réponse",
-    "not_in_context_tooltip": "Le juge n'a pas trouvé ce fait dans les chunks remontés : la réponse ne pouvait pas s'appuyer dessus. Il manque au corpus ou n'a pas été trouvé par la recherche."
+    "not_in_context_tooltip": "Le juge n'a pas trouvé ce fait dans les chunks remontés : la réponse ne pouvait pas s'appuyer dessus. Il manque au corpus ou n'a pas été trouvé par la recherche.",
+    "sub_questions": "Décomposition de la question",
+    "sub_question_answer": "Réponse",
+    "sub_question_ground_truth": "Vérité terrain",
+    "addressed_by_answer": "Traité par la réponse",
+    "not_addressed_by_answer": "Laissé sans réponse",
+    "addressed_by_ground_truth": "Couvert par la vérité terrain",
+    "not_addressed_by_ground_truth": "Non couvert par la vérité terrain : si la réponse le traite, la vérité terrain est sans doute incomplète"
   },
   "settings-diff": {
     "title": "Comparaison des paramètres",

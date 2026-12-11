@@ -269,8 +269,6 @@
       "technical_error": "Technical error"
     },
     "grounding_tooltip": "{grounded} of the {total} facts of the answer are supported by the retrieved documents",
-    "incomplete_label": "Incomplete",
-    "incomplete_tooltip": "The answer leaves part of the question unaddressed",
     "unfold_tooltip": "Unfold",
     "fold_tooltip": "Fold",
     "context_coverage_tooltip": "Run {side}: {inContext} of the {total} essential ground truth facts were in the retrieved chunks, whatever the answer made of them",
@@ -283,7 +281,10 @@
     "context_diff_tooltip": "Chunks retrieved by the search (after the compressor): {added} in the context of A only, {removed} in the context of B only. Measures the stability of the retrieval, independently of what the answers cite.",
     "context_diff_approximate_tooltip": "The runs use different indexing sessions: chunks are matched by document title and chunk index, the comparison is approximate.",
     "source_not_in_other_context": "Not in the context of {side}",
-    "source_dismissed_in_other": "Retrieved in {side} but dismissed by the model"
+    "source_dismissed_in_other": "Retrieved in {side} but dismissed by the model",
+    "sub_questions_label": "Question {addressed}/{total}",
+    "sub_questions_tooltip": "The question asks about {total} points according to the judge; the answer addresses {addressed} of them.",
+    "sub_questions_unaddressed": "Unanswered: {list}"
   },
   "run-export": {
     "title": "Export the run",
@@ -350,7 +351,6 @@
     "no_fact": "No fact (ground truth missing or cannot be judged)",
     "answer_facts": "Facts of the answer (no ground truth)",
     "no_answer_fact": "No fact in the answer",
-    "unaddressed_sub_questions": "Parts of the question left unaddressed by the answer",
     "unsupported_extra_facts": "Extra facts not supported by the documents",
     "condensation": "Question condensation",
     "condensation_fallback": "The condensation failed: the raw question was used for the search.",
@@ -374,7 +374,14 @@
     },
     "justification": "Justification",
     "in_context_tooltip": "The judge found this fact in the chunks retrieved and given to the answering LLM",
-    "not_in_context_tooltip": "The judge did not find this fact in the retrieved chunks: the answer could not rely on it. It is missing from the corpus or was not found by the retrieval."
+    "not_in_context_tooltip": "The judge did not find this fact in the retrieved chunks: the answer could not rely on it. It is missing from the corpus or was not found by the retrieval.",
+    "sub_questions": "Parts of the question",
+    "sub_question_answer": "Answer",
+    "sub_question_ground_truth": "Ground truth",
+    "addressed_by_answer": "Addressed by the answer",
+    "not_addressed_by_answer": "Left unanswered",
+    "addressed_by_ground_truth": "Covered by the ground truth",
+    "not_addressed_by_ground_truth": "Not covered by the ground truth: if the answer addresses it, the ground truth is probably incomplete"
   },
   "settings-diff": {
     "title": "Settings comparison",
